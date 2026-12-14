@@ -2,6 +2,7 @@ import React from 'react';
 import { Play, RotateCcw, Home, Music, Music4, Volume2, VolumeX, Vibrate, VibrateOff, Globe, User } from 'lucide-react';
 import { GameSettings, LeaderboardEntry } from '../types';
 import { RankingTable } from './RankingTable';
+import { ONLINE_LEADERBOARD } from '../constants';
 
 interface PauseMenuProps {
     isPaused: boolean;
@@ -97,10 +98,10 @@ export const PauseMenu: React.FC<PauseMenuProps> = ({
                         {settings.hapticsEnabled ? <Vibrate size={24} className="hidden md:block" /> : <VibrateOff size={24} className="hidden md:block" />}
                         {settings.hapticsEnabled ? <Vibrate size={20} className="block md:hidden" /> : <VibrateOff size={20} className="block md:hidden" />}
                     </button>
-                    <button onClick={toggleLeaderboardMode} className={`flex-1 p-2.5 md:p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center ${!settings.showLocalOnly ? 'bg-teal-500 text-white hover:bg-teal-400' : 'bg-gray-200 text-gray-400'}`}>
+                    {ONLINE_LEADERBOARD && <button onClick={toggleLeaderboardMode} className={`flex-1 p-2.5 md:p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center ${!settings.showLocalOnly ? 'bg-teal-500 text-white hover:bg-teal-400' : 'bg-gray-200 text-gray-400'}`}>
                         {!settings.showLocalOnly ? <Globe size={24} className="hidden md:block" /> : <User size={24} className="hidden md:block" />}
                         {!settings.showLocalOnly ? <Globe size={20} className="block md:hidden" /> : <User size={20} className="block md:hidden" />}
-                    </button>
+                    </button>}
                 </div>
             </div>
         </div>

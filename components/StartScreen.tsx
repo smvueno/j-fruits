@@ -2,6 +2,7 @@ import React from 'react';
 import { GameSettings, LeaderboardEntry } from '../types';
 import { RankingTable } from './RankingTable';
 import { Music, Music4, Volume2, VolumeX, Vibrate, VibrateOff, Play, Trophy, Globe, User, Download } from 'lucide-react';
+import { ONLINE_LEADERBOARD } from '../constants';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { InstallPromptModal } from './InstallPromptModal';
 
@@ -152,7 +153,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
               <><VibrateOff size={24} className="hidden md:block" /><VibrateOff size={20} className="block md:hidden" /></>
             }
           </button>
-          <button
+          {ONLINE_LEADERBOARD && <button
             onClick={toggleLeaderboardMode}
             className={`p-2.5 md:p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center ${!settings.showLocalOnly
               ? 'bg-teal-500 text-white hover:bg-teal-400'
@@ -164,7 +165,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
               <><Globe size={24} className="hidden md:block" /><Globe size={20} className="block md:hidden" /></> :
               <><User size={24} className="hidden md:block" /><User size={20} className="block md:hidden" /></>
             }
-          </button>
+          </button>}
         </div>
       </div>
 

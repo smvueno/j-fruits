@@ -5,6 +5,7 @@ import { StartScreen } from './components/StartScreen';
 import { GameOverScreen } from './components/GameOverScreen';
 import { GameCanvas } from './components/GameCanvas';
 import { loadData, saveData } from './utils/storage';
+import { ONLINE_LEADERBOARD } from './constants';
 import { getGlobalLeaderboard, submitScore, performFullSync, subscribeToLeaderboard, unsubscribeFromLeaderboard } from './services/leaderboardService';
 import { offlineManager } from './services/offlineManager';
 import { UpdateModal } from './components/UpdateModal';
@@ -31,8 +32,13 @@ const App: React.FC = () => {
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
+  // While the online leaderboard is paused, always show the player's own scores.
+  const showLocalOnly = !ONLINE_LEADERBOARD || data.settings.showLocalOnly;
+  const uiSettings = showLocalOnly === data.settings.showLocalOnly ? data.settings : { ...data.settings, showLocalOnly };
+
   // Expose sync function to refresh both global state and local pending data
   const handleSync = async () => {
+    if (!ONLINE_LEADERBOARD) return;
     const globalData = await performFullSync();
     if (globalData) {
       setGlobalLeaderboard(globalData);
@@ -105,7 +111,7 @@ const App: React.FC = () => {
     handleSync();
 
     // Subscribe to Realtime updates for live leaderboard (if online)
-    if (offlineManager.isOnline()) {
+    if (ONLINE_LEADERBOARD && offlineManager.isOnline()) {
       subscribeToLeaderboard((newScores) => {
         console.log('Leaderboard updated via Realtime');
         setGlobalLeaderboard(newScores);
@@ -114,6 +120,7 @@ const App: React.FC = () => {
 
     // Listen for connection changes
     const unsubscribe = offlineManager.onConnectionChange((isOnline) => {
+      if (!ONLINE_LEADERBOARD) return;
       if (isOnline) {
         console.log('Back online - syncing and subscribing to Realtime...');
         handleSync();
@@ -259,7 +266,7 @@ const App: React.FC = () => {
     // If offline, check against Local?
     // For simplicity: Check against the currently visible leaderboard (activeLeaderboard).
 
-    const activeList = data.settings.showLocalOnly ? (data.leaderboard || []) : globalLeaderboard;
+    const activeList = showLocalOnly ? (data.leaderboard || []) : globalLeaderboard;
     const sortedLeaderboard = [...activeList].sort((a, b) => b.score - a.score);
     const LIMIT = 100; // Expanded to Top 100
 
@@ -310,7 +317,7 @@ const App: React.FC = () => {
         ? 0
         : globalLeaderboard[globalLeaderboard.length - 1].score;
 
-      const qualifiesForGlobal = globalLeaderboard.length === 0 || newEntry.score > lowestGlobalScore;
+      const qualifiesForGlobal = ONLINE_LEADERBOARD && (globalLeaderboard.length === 0 || newEntry.score > lowestGlobalScore);
 
       if (qualifiesForGlobal) {
         // Optimistic Update: Update global state immediately so user sees it in the list
@@ -364,11 +371,13 @@ const App: React.FC = () => {
   };
 
   const updateSettings = (s: any) => {
+    // While the online leaderboard is paused, keep the player's saved choice untouched.
+    if (!ONLINE_LEADERBOARD) s = { ...s, showLocalOnly: data.settings.showLocalOnly };
     saveData({ settings: s });
     setData(prev => ({ ...prev, settings: s }));
   };
 
-  const activeLeaderboard = data.settings.showLocalOnly ? (data.leaderboard || []) : globalLeaderboard;
+  const activeLeaderboard = showLocalOnly ? (data.leaderboard || []) : globalLeaderboard;
 
   // Conditional styles for the game container
   const containerClasses = gameState === GameState.START
@@ -405,7 +414,7 @@ const App: React.FC = () => {
             <StartScreen
               onStart={handleStart}
               leaderboard={activeLeaderboard}
-              settings={data.settings}
+              settings={uiSettings}
               onUpdateSettings={updateSettings}
             />
 
@@ -427,7 +436,7 @@ const App: React.FC = () => {
         {gameState === GameState.PLAYING && (
           <>
             <GameCanvas
-              settings={data.settings}
+              settings={uiSettings}
               onUpdateSettings={updateSettings}
               leaderboard={activeLeaderboard}
               onGameOver={handleGameOver}
@@ -441,7 +450,7 @@ const App: React.FC = () => {
             stats={finalStats}
             isNewHigh={isNewHigh}
             leaderboard={activeLeaderboard}
-            isLocalOnly={data.settings.showLocalOnly}
+            isLocalOnly={showLocalOnly}
             onRestart={() => handleStart()}
             onMenu={() => {
               setGameState(GameState.START);

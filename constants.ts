@@ -3,6 +3,10 @@ import { FruitTier } from "./types";
 
 export { FRUIT_DEFS } from './services/fruitConfig';
 
+// Online (world) leaderboard. Paused while it has no free host that stays awake.
+// When false the game makes no leaderboard network calls and shows each player's own best scores.
+export const ONLINE_LEADERBOARD = false;
+
 // Unified Physics Settings
 const PHYSICS_GRAVITY = 0.8;
 const PHYSICS_FRICTION = 0.98; // Air resistance
