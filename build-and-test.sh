@@ -4,7 +4,7 @@
 set -e
 
 echo "========================================"
-echo "    FRUITY FUSE: Flick & Bounce - Build & Test   "
+echo "    J-FRUITS - Build & Test   "
 echo "========================================"
 
 # Clean up previous build

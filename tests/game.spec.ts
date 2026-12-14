@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Fruit Bounce Merge', () => {
+test.describe('J-FRUITS', () => {
 
     test('start screen loads and shows play button', async ({ page }) => {
         await page.goto('/');

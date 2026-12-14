@@ -1,7 +1,7 @@
 {
-  "name": "FRUITY FUSE: Flick & Bounce",
-  "short_name": "FruityFuse",
-  "description": "Merge fruits and bounce to the top!",
+  "name": "J-FRUITS: The squishy fruit merge game",
+  "short_name": "J-FRUITS",
+  "description": "The squishy fruit merge game",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",

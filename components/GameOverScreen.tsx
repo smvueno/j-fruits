@@ -155,6 +155,15 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ stats, isNewHigh
           </button>
         </div>
 
+        <a
+          href="https://ko-fi.com/jensmadsen"
+          target="_blank"
+          rel="noopener"
+          className="mt-3 text-xs md:text-sm font-bold text-slate-400 hover:text-slate-600 underline-offset-2 hover:underline shrink-0"
+        >
+          Enjoyed it? Tip Jens a coffee ☕
+        </a>
+
       </div>
     </div>
   );

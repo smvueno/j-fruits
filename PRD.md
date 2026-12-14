@@ -1,4 +1,4 @@
-# Fruit Bounce Merge — Absolute Rules PRD
+# J-FRUITS — Absolute Rules PRD
 
 > **This document defines absolute rules for the codebase. No rule may be violated without explicit approval.**
 

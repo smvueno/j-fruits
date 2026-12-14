@@ -1,5 +1,5 @@
 // Service Worker for offline support
-const CACHE_NAME = 'fruit-bounce-v1-' + '{{BUILD_TIME}}'; // Will be replaced at build time
+const CACHE_NAME = 'j-fruits-v1-' + '{{BUILD_TIME}}'; // Will be replaced at build time
 const urlsToCache = [
     './',
     './index.html'

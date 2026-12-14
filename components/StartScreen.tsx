@@ -49,7 +49,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
         {/* Header */}
         <div className="mb-4 md:mb-6 relative shrink-0">
           <h1 className="text-5xl md:text-6xl font-bold text-gray-900 drop-shadow-sm tracking-tight leading-none">
-            FRUITY<br />
+            J<br />
             <span
               style={{
                 color: 'rgb(250, 204, 21)',
@@ -59,11 +59,11 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
                 letterSpacing: '0.04em'
               }}
             >
-              FUSE
+              FRUITS
             </span>
           </h1>
           <div className="text-lg md:text-xl font-bold text-red-500 drop-shadow-sm mt-2 tracking-wider">
-            Flick & Bounce
+            The squishy fruit merge game
           </div>
         </div>
 

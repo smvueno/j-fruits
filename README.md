@@ -1,4 +1,4 @@
-# Fruit Bounce Merge
+# J-FRUITS
 
 A cozy, squishy fruit merge game. Drop, swing and merge fruits to reach the Watermelon.
 
