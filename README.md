@@ -2,7 +2,7 @@
 
 A cozy, squishy fruit merge game. Drop, swing and merge fruits to reach the Watermelon.
 
-**Play it here:** https://smvueno.github.io/fruit-bounce-merge/
+**Play it here:** https://smvueno.github.io/j-fruits/ (the game itself is at https://smvueno.github.io/j-fruits/play/)
 
 ## Run locally
 

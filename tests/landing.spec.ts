@@ -106,6 +106,23 @@ test.describe('landing page on a phone', () => {
 
     test('Play now is visible without scrolling', async ({ page }) => {
         await page.goto('/');
-        await expect(page.getByRole('link', { name: /play now/i }).first()).toBeInViewport();
+        await expect(page.getByRole('link', { name: /play now/i }).first()).toBeInViewport({ ratio: 1 });
+    });
+});
+
+test.describe('social and search meta', () => {
+    for (const path of ['/', '/play/']) {
+        test(`og:image on ${path} is an absolute https URL`, async ({ page }) => {
+            await page.goto(path);
+            const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+            expect(og).toMatch(/^https:\/\//);
+        });
+    }
+
+    test('/play/ has og:image and a meta description', async ({ page }) => {
+        await page.goto('/play/');
+        await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
+        const desc = await page.locator('meta[name="description"]').getAttribute('content');
+        expect((desc ?? '').length).toBeGreaterThan(40);
     });
 });

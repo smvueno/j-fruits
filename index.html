@@ -29,14 +29,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "J-FRUITS", "alternateName": "J-FRUITS: The squishy fruit merge game", "description": "A free, squishy fruit merge game you play in your web browser. Drop fruits, merge two of the same kind into a bigger one and grow them from Cherry all the way to the Watermelon. Power-ups, a global leaderboard, and it works on phones and offline.", "url": "https://smvueno.github.io/j-fruits/", "image": "https://smvueno.github.io/j-fruits/img/og-image.png", "screenshot": "https://smvueno.github.io/j-fruits/img/hero.png", "playMode": "SinglePlayer", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any (web browser)", "genre": ["Puzzle", "Casual"], "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://github.com/smvueno/j-fruits/blob/main/LICENSE", "author": {"@id": "https://smvueno.github.io/j-fruits/#jens"}, "creator": {"@id": "https://smvueno.github.io/j-fruits/#jens"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "@id": "https://smvueno.github.io/j-fruits/#jens", "name": "Jens Madsen", "jobTitle": "Photographer and app maker", "image": "https://smvueno.github.io/j-fruits/img/jens.png", "url": "https://smvueno.github.io/j-fruits/", "sameAs": ["https://ko-fi.com/jensmadsen", "https://github.com/smvueno"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "@id": "https://smvueno.github.io/j-fruits/#jens", "name": "Jens Madsen", "jobTitle": "Photographer and app maker", "image": "https://smvueno.github.io/j-fruits/img/jens.png", "url": "https://smvueno.github.io/", "sameAs": ["https://ko-fi.com/jensmadsen", "https://github.com/smvueno"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is J-FRUITS free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, completely. No ads, no sign-up and no download. Open the page and play. If you love it, you can buy me a coffee on Ko-fi."}}, {"@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes! J-FRUITS runs in the browser on iPhone, Android, tablets and computers. Drag to aim and let go to drop. On a computer the mouse works the same way."}}, {"@type": "Question", "name": "Can I play offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open the game once with internet and it keeps working offline after that. Scores you save offline go to the leaderboard when you are back online."}}, {"@type": "Question", "name": "How do I install it on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "On iPhone or iPad, open the game in Safari, tap Share and then Add to Home Screen. On Android or a computer, tap the download button next to Play on the start screen, or choose Install app in the browser menu. It then opens full screen, like a normal app."}}, {"@type": "Question", "name": "How does the leaderboard work?", "acceptedAnswer": {"@type": "Answer", "text": "When a round ends, type a name (up to 10 letters) to save your score to the global ranking. Tap the globe button on the start screen to switch between the global ranking and your own best scores."}}, {"@type": "Question", "name": "Who made J-FRUITS?", "acceptedAnswer": {"@type": "Answer", "text": "Jens Madsen, a photographer who makes apps and games. He also made J-MOUNT, J-SOCIAL, J-SLIME and J Telegram Bridge."}}, {"@type": "Question", "name": "Can I use J-FRUITS in my product or event?", "acceptedAnswer": {"@type": "Answer", "text": "Playing it at your event or in your company is free. Selling it, putting it in a paid product, or charging for hosting or running it needs a deal. A custom version for your brand or event is possible too. Email jens at harudigi dot com and let's talk."}}]}</script>
 <style>
 :root{
   --ink:#1a1a1a; --mut:#4d5466; --page:#f5f8ff;
   --sky1:#7fa3f1; --sky2:#c9dbff; --sky3:#eef4ff;
   --grass:#76c043; --grass-dk:#2f7d32;
-  --yellow:#facc15; --red:#ef4444; --green:#22c55e;
+  --yellow:#facc15; --red:#991b1b; --green:#15803d;
   --r:26px;
 }
 *{box-sizing:border-box;margin:0}
@@ -68,7 +68,7 @@ a{color:inherit}
 }
 .tagline{font-size:clamp(1.3rem,2.6vw,1.75rem);font-weight:700;color:var(--red);margin-top:14px;letter-spacing:.01em}
 .sell{font-size:1.2rem;max-width:34ch;margin-top:12px;color:#262b38}
-.play{display:inline-flex;align-items:center;justify-content:center;gap:14px;margin-top:28px;padding:18px 46px 18px 38px;font-weight:700;font-size:1.75rem;line-height:1;color:#fff;text-decoration:none;background:linear-gradient(180deg,#4ade80,var(--green));border:3px solid var(--ink);border-radius:999px;box-shadow:0 7px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .12s ease,box-shadow .12s ease}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:14px;margin-top:28px;padding:18px 46px 18px 38px;font-weight:700;font-size:1.75rem;line-height:1;color:#fff;text-decoration:none;background:linear-gradient(180deg,#22a653,var(--green));border:3px solid var(--ink);border-radius:999px;box-shadow:0 7px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .12s ease,box-shadow .12s ease}
 .play svg{width:28px;height:28px;flex:none}
 .play:hover{transform:translateY(-2px);box-shadow:0 9px 0 var(--ink)}
 .play:active{transform:translateY(6px);box-shadow:0 1px 0 var(--ink)}
@@ -98,6 +98,7 @@ a{color:inherit}
 
 /* Jens and his other things */
 .jens{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:start}
+.story-me{display:block;width:140px;height:140px;border-radius:50%;border:3px solid var(--ink);object-fit:cover;box-shadow:5px 5px 0 var(--ink);margin-bottom:18px}
 .jens .story p{font-size:1.15rem;margin-top:14px;max-width:46ch}
 .jens .story p:first-of-type{margin-top:18px}
 .more h3{font-size:1.35rem;font-weight:700}
@@ -107,7 +108,8 @@ a{color:inherit}
 .app:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
 .app b{display:block;font-size:1.25rem;font-weight:700}
 .app span{display:block;font-size:.98rem;color:#3b4150;margin-top:4px;line-height:1.4}
-.a-mount{--bg:#dbe8ff}.a-social{--bg:#ffe1ec}.a-slime{--bg:#dcf6cf}.a-tg{--bg:#fff1b8}
+.apps .home{grid-column:1/-1}
+.a-home{--bg:#e9ddff}.a-mount{--bg:#dbe8ff}.a-social{--bg:#ffe1ec}.a-slime{--bg:#dcf6cf}.a-tg{--bg:#fff1b8}
 
 /* Licence */
 .lic{margin-top:28px;width:100%;border-collapse:separate;border-spacing:0;border:3px solid var(--ink);border-radius:22px;overflow:hidden;background:#fff;font-size:1.05rem}
@@ -129,7 +131,7 @@ a{color:inherit}
 .btn{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:13px 26px;font-weight:700;font-size:1.12rem;line-height:1.1;text-decoration:none;border:3px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease}
 .btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-.kofi{background:#ff5f5f;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.kofi{background:#dc2626;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 .mail{background:#fff;color:var(--ink)}
 .small{font-size:.95rem;color:var(--mut);margin-top:12px}
 
@@ -241,6 +243,7 @@ a{color:inherit}
   <section class="block" aria-labelledby="made">
     <div class="wrap jens">
       <div class="story">
+        <img class="story-me" src="/img/jens.png" width="140" height="140" loading="lazy" alt="Jens Madsen">
         <h2 class="h2" id="made">Made by Jens</h2>
         <p>Hi, I'm Jens Madsen! I'm a photographer, and I make apps and games in my spare time.</p>
         <p>J-FRUITS started as a little game for my bro, who is also called Jens. Then it got squishier and juicier, and now I want everyone to play it. Have fun! 😊</p>
@@ -252,6 +255,7 @@ a{color:inherit}
           <li><a class="app a-social" href="https://smvueno.github.io/J-SOCIAL/"><b>J-SOCIAL</b><span>All your Gmail, Instagram and WhatsApp accounts in one tiny Mac app.</span></a></li>
           <li><a class="app a-slime" href="https://smvueno.github.io/j-slime/"><b>J-SLIME</b><span>A tiny slime pet that lives on your Mac Dock and dances to your music.</span></a></li>
           <li><a class="app a-tg" href="https://github.com/smvueno/j-telegram-bridge"><b>J Telegram Bridge</b><span>Use Claude Code on your own server, right from Telegram.</span></a></li>
+          <li class="home"><a class="app a-home" href="https://smvueno.github.io/"><b>See everything Jens makes</b><span>All my apps and games live on my home page. Come and have a look!</span></a></li>
         </ul>
       </div>
     </div>

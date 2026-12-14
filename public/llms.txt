@@ -33,6 +33,7 @@
 
 ## More from Jens Madsen
 
+- [Home page](https://smvueno.github.io/): everything Jens makes, in one place
 - [J-MOUNT](https://smvueno.github.io/j-mount/): cloud drives and servers in Finder on your Mac, with AI control
 - [J-SOCIAL](https://smvueno.github.io/J-SOCIAL/): all your Gmail, Instagram and WhatsApp accounts in one tiny Mac app
 - [J-SLIME](https://smvueno.github.io/j-slime/): a tiny slime pet that lives on your Mac Dock and dances to your music

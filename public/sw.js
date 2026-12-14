@@ -29,7 +29,8 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames.map((cacheName) => {
-                    if (cacheName !== CACHE_NAME) {
+                    const ours = cacheName.startsWith('j-fruits-') || cacheName.startsWith('fruit-bounce-');
+                    if (ours && cacheName !== CACHE_NAME) {
                         console.log('🗑️ Cleaning up old cache:', cacheName);
                         return caches.delete(cacheName);
                     }
@@ -101,6 +102,26 @@ self.addEventListener('fetch', (event) => {
                     return response;
                 });
             })
+        );
+        return;
+    }
+
+    // Pages: network first, fall back to cache, then the game page when offline
+    if (request.mode === 'navigate') {
+        event.respondWith(
+            fetch(request)
+                .then((response) => {
+                    if (response && response.ok && response.type === 'basic') {
+                        const copy = response.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+                    }
+                    return response;
+                })
+                .catch(() =>
+                    caches.match(request).then((cached) =>
+                        cached || caches.match('./play/index.html')
+                    )
+                )
         );
         return;
     }
