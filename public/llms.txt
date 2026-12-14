@@ -14,13 +14,13 @@
 - Power-ups: the Rainbow Star merges with any fruit, the Bomb bursts nearby fruits into lots of small ones, and the Tomato slurps up every fruit of one kind and spits them out together.
 - Merge in a chain to fill the juice and start a Frenzy for extra points.
 - The round ends when the fruits stay above the line for too long.
-- After a round, type a name (up to 10 letters) to save your score to your best-score list on your device. The world ranking is paused for now.
+- After a round, type a name (up to 10 letters) to put your score on the world ranking.
 
 ## Install and offline
 
 - iPhone and iPad: open the game in Safari, tap Share, then Add to Home Screen.
 - Android and computers: tap the download button next to Play on the start screen, or use Install app in the browser menu.
-- After the first visit the game works offline.
+- After the first visit the game works offline. Scores saved offline are sent to the leaderboard later.
 
 ## Licence and contact
 

@@ -3,9 +3,9 @@ import { FruitTier } from "./types";
 
 export { FRUIT_DEFS } from './services/fruitConfig';
 
-// Online (world) leaderboard. Paused while it has no free host that stays awake.
-// When false the game makes no leaderboard network calls and shows each player's own best scores.
-export const ONLINE_LEADERBOARD = false;
+// Online (world) leaderboard on Supabase. A daily Cloudflare Worker (j-cron) keeps the free project awake.
+// Set to false to pause it: the game then makes no leaderboard calls and shows each player's own best scores.
+export const ONLINE_LEADERBOARD = true;
 
 // Unified Physics Settings
 const PHYSICS_GRAVITY = 0.8;
