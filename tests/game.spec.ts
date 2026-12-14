@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('J-FRUITS', () => {
 
     test('start screen loads and shows play button', async ({ page }) => {
-        await page.goto('/');
+        await page.goto('/play/');
 
         // Start screen is visible — no canvas yet (GameCanvas only renders when PLAYING)
         await expect(page.locator('body')).toBeVisible({ timeout: 10_000 });
@@ -14,7 +14,7 @@ test.describe('J-FRUITS', () => {
     });
 
     test('clicking play starts the game and canvas appears', async ({ page }) => {
-        await page.goto('/');
+        await page.goto('/play/');
 
         const playBtn = page.getByRole('button', { name: /play|start/i }).first();
         await playBtn.click();
@@ -25,7 +25,7 @@ test.describe('J-FRUITS', () => {
     });
 
     test('can drop a fruit by clicking the canvas', async ({ page }) => {
-        await page.goto('/');
+        await page.goto('/play/');
 
         await page.getByRole('button', { name: /play|start/i }).first().click();
 
@@ -47,7 +47,7 @@ test.describe('J-FRUITS', () => {
     });
 
     test('pause button opens pause menu', async ({ page }) => {
-        await page.goto('/');
+        await page.goto('/play/');
 
         await page.getByRole('button', { name: /play|start/i }).first().click();
         await page.locator('canvas').first().waitFor({ state: 'visible', timeout: 10_000 });
@@ -60,7 +60,7 @@ test.describe('J-FRUITS', () => {
     });
 
     test('resume button closes pause menu', async ({ page }) => {
-        await page.goto('/');
+        await page.goto('/play/');
 
         await page.getByRole('button', { name: /play|start/i }).first().click();
         await page.locator('canvas').first().waitFor({ state: 'visible', timeout: 10_000 });
@@ -78,7 +78,7 @@ test.describe('J-FRUITS', () => {
         const errors: string[] = [];
         page.on('pageerror', (err) => errors.push(err.message));
 
-        await page.goto('/');
+        await page.goto('/play/');
         await page.getByRole('button', { name: /play|start/i }).first().click();
 
         const canvas = page.locator('canvas').first();

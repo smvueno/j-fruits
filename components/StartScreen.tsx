@@ -48,7 +48,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
 
         {/* Header */}
         <div className="mb-4 md:mb-6 relative shrink-0">
-          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 drop-shadow-sm tracking-tight leading-none">
+          <h1 aria-label="J-FRUITS" className="text-5xl md:text-6xl font-bold text-gray-900 drop-shadow-sm tracking-tight leading-none">
             J<br />
             <span
               style={{

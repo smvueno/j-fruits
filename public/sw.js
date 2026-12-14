@@ -2,7 +2,9 @@
 const CACHE_NAME = 'j-fruits-v1-' + '{{BUILD_TIME}}'; // Will be replaced at build time
 const urlsToCache = [
     './',
-    './index.html'
+    './index.html',
+    './play/',
+    './play/index.html'
 ];
 
 // Install event - cache resources
@@ -143,7 +145,7 @@ self.addEventListener('fetch', (event) => {
                     return response;
                 }).catch(() => {
                     // Network failed, try to return cached version
-                    return caches.match('./index.html');
+                    return caches.match('./play/index.html');
                 });
             })
     );

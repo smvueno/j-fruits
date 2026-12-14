@@ -34,14 +34,14 @@ jobs:
         run: npm ci
 
       # Set base path based on branch:
-      # - main branch: /fruit-bounce-merge/
+      # - main branch: /j-fruits/
       # - test branch: /test/
       - name: Build
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_BASE_PATH: ${{ github.ref == 'refs/heads/main' && '/fruit-bounce-merge/' || '/test/' }}
+          VITE_BASE_PATH: ${{ github.ref == 'refs/heads/main' && '/j-fruits/' || '/test/' }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

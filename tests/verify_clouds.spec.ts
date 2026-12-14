@@ -6,7 +6,7 @@ test('verify clouds visuals', async ({ page }) => {
 
     // Navigate to game
     // Note: Use baseURL from config or localhost directly
-    await page.goto('/');
+    await page.goto('/play/');
 
     // Click Play
     await page.getByRole('button', { name: /play|start/i }).first().click();

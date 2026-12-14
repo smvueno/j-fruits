@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Visual Regression Baselines', () => {
 
     test('start screen matches baseline', async ({ page }) => {
-        await page.goto('/');
+        await page.goto('/play/');
         await expect(page.locator('body')).toBeVisible({ timeout: 10_000 });
 
         // Wait for any animations to settle
@@ -13,7 +13,7 @@ test.describe('Visual Regression Baselines', () => {
     });
 
     test('game canvas renders after clicking play', async ({ page }) => {
-        await page.goto('/');
+        await page.goto('/play/');
         await page.getByRole('button', { name: /play|start/i }).first().click();
 
         const canvas = page.locator('canvas.cursor-grab').first();
@@ -32,7 +32,7 @@ test.describe('Visual Regression Baselines', () => {
     });
 
     test('fruit drop does not crash the game', async ({ page }) => {
-        await page.goto('/');
+        await page.goto('/play/');
         await page.getByRole('button', { name: /play|start/i }).first().click();
 
         const canvas = page.locator('canvas.cursor-grab').first();
@@ -51,7 +51,7 @@ test.describe('Visual Regression Baselines', () => {
     });
 
     test('pause menu renders correctly', async ({ page }) => {
-        await page.goto('/');
+        await page.goto('/play/');
         await page.getByRole('button', { name: /play|start/i }).first().click();
         await page.locator('canvas.cursor-grab').first().waitFor({ state: 'visible', timeout: 10_000 });
         await page.waitForTimeout(800);
@@ -67,7 +67,7 @@ test.describe('Visual Regression Baselines', () => {
     test('no canvases outside the game area during gameplay', async ({ page }) => {
         // This test verifies we don't have stray canvas elements
         // After refactor, there should be exactly 1 game canvas (cursor-grab class)
-        await page.goto('/');
+        await page.goto('/play/');
         await page.getByRole('button', { name: /play|start/i }).first().click();
         await page.locator('canvas.cursor-grab').first().waitFor({ state: 'visible', timeout: 10_000 });
         await page.waitForTimeout(800);
@@ -81,7 +81,7 @@ test.describe('Visual Regression Baselines', () => {
         const errors: string[] = [];
         page.on('pageerror', (err) => errors.push(err.message));
 
-        await page.goto('/');
+        await page.goto('/play/');
         await page.getByRole('button', { name: /play|start/i }).first().click();
 
         const canvas = page.locator('canvas.cursor-grab').first();

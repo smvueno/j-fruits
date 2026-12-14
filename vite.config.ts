@@ -45,7 +45,13 @@ export default defineConfig(({ command, mode }) => {
       }
     },
     build: {
-      outDir: 'dist'
+      outDir: 'dist',
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          play: path.resolve(__dirname, 'play/index.html'),
+        },
+      }
     }
   };
 });

@@ -4,7 +4,7 @@ test.describe('Game Benchmark', () => {
     test('stress test gameplay', async ({ page }) => {
         test.setTimeout(120000); // 2 minutes
 
-        await page.goto('/');
+        await page.goto('/play/');
         await page.getByRole('button', { name: /play|start/i }).first().click();
 
         // Wait for game to initialize

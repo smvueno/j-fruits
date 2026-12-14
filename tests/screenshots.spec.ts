@@ -5,7 +5,7 @@ test.describe('Screenshot Verification', () => {
 
     test('capture full game flow screenshots', async ({ page }) => {
         // 1. Start Screen
-        await page.goto('/');
+        await page.goto('/play/');
         await page.waitForTimeout(1500);
         await page.screenshot({ path: 'test-screenshots/01-start-screen.png', fullPage: true });
 
