@@ -116,7 +116,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
         <div className="flex gap-2 md:gap-3 w-full justify-center shrink-0">
           <button
             onClick={toggleMusic}
-            className={`p-2.5 md:p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center ${settings.musicEnabled
+            className={`p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center min-w-11 min-h-11 ${settings.musicEnabled
               ? 'bg-blue-500 text-white hover:bg-blue-400'
               : 'bg-gray-200 text-gray-400 hover:bg-gray-300'
               }`}
@@ -129,7 +129,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
           </button>
           <button
             onClick={toggleSfx}
-            className={`p-2.5 md:p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center ${settings.sfxEnabled
+            className={`p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center min-w-11 min-h-11 ${settings.sfxEnabled
               ? 'bg-orange-500 text-white hover:bg-orange-400'
               : 'bg-gray-200 text-gray-400 hover:bg-gray-300'
               }`}
@@ -142,7 +142,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
           </button>
           <button
             onClick={toggleHaptics}
-            className={`p-2.5 md:p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center ${settings.hapticsEnabled
+            className={`p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center min-w-11 min-h-11 ${settings.hapticsEnabled
               ? 'bg-purple-500 text-white hover:bg-purple-400'
               : 'bg-gray-200 text-gray-400 hover:bg-gray-300'
               }`}
@@ -155,7 +155,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
           </button>
           {ONLINE_LEADERBOARD && <button
             onClick={toggleLeaderboardMode}
-            className={`p-2.5 md:p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center ${!settings.showLocalOnly
+            className={`p-3 rounded-xl md:rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center min-w-11 min-h-11 ${!settings.showLocalOnly
               ? 'bg-teal-500 text-white hover:bg-teal-400'
               : 'bg-gray-200 text-gray-400 hover:bg-gray-300'
               }`}
@@ -170,10 +170,10 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
       </div>
 
       <div className="mt-4 md:mt-8 flex flex-col items-center gap-2">
-        <div className="text-gray-400 text-[10px] md:text-xs font-medium max-w-[250px] leading-tight">
+        <div className="text-gray-500 text-xs font-medium max-w-[280px] leading-tight">
           For my bro who's also called Jens, you're fkn awesome!
         </div>
-        <div className="text-gray-500/60 text-[10px] md:text-xs font-bold flex flex-col items-center">
+        <div className="text-gray-500 text-xs font-bold flex flex-col items-center">
           <span>Build Date: {typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : 'Dev'}</span>
           <span>Jens Madsen</span>
         </div>
