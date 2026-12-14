@@ -1,0 +1,23 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="body-clip">
+      <circle cx="32" cy="32" r="30.5" />
+    </clipPath>
+  </defs>
+
+  <!-- Body Circle -->
+  <circle cx="32" cy="32" r="30.5" fill="#FF1744" stroke="#221111" stroke-width="3"/>
+  
+  <!-- Shine (Clipped) -->
+  <circle cx="41.600" cy="22.400" r="11.200" fill="#FFFFFF" fill-opacity="0.4" clip-path="url(#body-clip)"/>
+  
+  <!-- Leaf (Star - Clipped) -->
+  <polygon points="32.000,-6.400 34.821,0.917 42.652,1.339 36.565,6.283 38.583,13.861 32.000,9.600 25.417,13.861 27.435,6.283 21.348,1.339 29.179,0.917" fill="#2E7D32" clip-path="url(#body-clip)"/>
+  
+  <!-- Eyes (Wink - Scaled) -->
+  <path d="M 12.160 28.800 L 29.440 28.800" stroke="#221111" stroke-width="4.320" stroke-linecap="round" />
+  <path d="M 34.560 28.800 L 51.840 28.800" stroke="#221111" stroke-width="4.320" stroke-linecap="round" />
+  
+  <!-- Mouth (Base Size) -->
+  <path d="M 26.240 40.320 Q 32.000 46.080 37.760 40.320" stroke="#221111" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
