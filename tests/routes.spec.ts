@@ -8,7 +8,7 @@ test.describe('routes', () => {
 
     test('landing links to the game', async ({ page }) => {
         await page.goto('/');
-        const link = page.getByRole('link', { name: /play now/i });
+        const link = page.getByRole('link', { name: /play now/i }).first();
         await expect(link).toHaveAttribute('href', 'play/');
     });
 

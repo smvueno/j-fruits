@@ -1,0 +1,40 @@
+# J-FRUITS
+
+> J-FRUITS is a free, squishy fruit merge game that you play in your web browser. Drop fruits into the box, merge two of the same kind into a bigger one, and keep going from Cherry all the way up to the Watermelon. No download, no sign-up and no ads. It works on phones, tablets and computers, can be installed to the home screen, and keeps working offline. Made by Jens Madsen.
+
+## Play
+
+- [Play J-FRUITS](https://smvueno.github.io/j-fruits/play/): the game itself, starts right away
+- [Web page](https://smvueno.github.io/j-fruits/): what it is, a short gameplay clip and an FAQ
+
+## How to play
+
+- Drag to aim and let go to drop the fruit. Flick to throw it.
+- Two fruits of the same kind merge into the next one: Cherry, Strawberry, Grape, Clementine, Orange, Apple, Pineapple, Coconut, Pumpkin, Watermelon.
+- Power-ups: the Rainbow Star merges with any fruit, the Bomb bursts nearby fruits into lots of small ones, and the Tomato slurps up every fruit of one kind and spits them out together.
+- Merge in a chain to fill the juice and start a Frenzy for extra points.
+- The round ends when the fruits stay above the line for too long.
+- After a round, type a name (up to 10 letters) to put your score on the global leaderboard.
+
+## Install and offline
+
+- iPhone and iPad: open the game in Safari, tap Share, then Add to Home Screen.
+- Android and computers: tap the download button next to Play on the start screen, or use Install app in the browser menu.
+- After the first visit the game works offline. Scores saved offline are sent to the leaderboard later.
+
+## Licence and contact
+
+- Free to play and share, at home, at work and at events. Changing it and sharing your version for free is fine, with credit to Jens Madsen.
+- MIT licence with the Commons Clause: selling J-FRUITS, putting it in a paid product, or charging for hosting, installing or running it needs a deal.
+- [Licence text](https://github.com/smvueno/j-fruits/blob/main/LICENSE)
+- Deals and custom versions: jens@harudigi.com
+- Tip jar: https://ko-fi.com/jensmadsen
+- [Source code](https://github.com/smvueno/j-fruits)
+
+## More from Jens Madsen
+
+- [J-MOUNT](https://smvueno.github.io/j-mount/): cloud drives and servers in Finder on your Mac, with AI control
+- [J-SOCIAL](https://smvueno.github.io/J-SOCIAL/): all your Gmail, Instagram and WhatsApp accounts in one tiny Mac app
+- [J-SLIME](https://smvueno.github.io/j-slime/): a tiny slime pet that lives on your Mac Dock and dances to your music
+- [J Telegram Bridge](https://github.com/smvueno/j-telegram-bridge): use Claude Code on your own server from Telegram
+- [GitHub](https://github.com/smvueno)
