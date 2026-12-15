@@ -28,7 +28,8 @@
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&display=swap" rel="stylesheet"></noscript>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "J-FRUITS", "alternateName": "J-FRUITS: The fruit merge game you can throw", "description": "A free fruit merge game you play in your web browser. Drop fruits, merge two of the same kind into a bigger one and grow them from Cherry all the way to the Watermelon. Power-ups, a global leaderboard, and it works on phones and offline.", "url": "https://smvueno.github.io/j-fruits/", "image": "https://smvueno.github.io/j-fruits/img/og-image.png", "screenshot": "https://smvueno.github.io/j-fruits/img/hero.png", "playMode": "SinglePlayer", "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any (web browser)", "genre": ["Puzzle", "Casual"], "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://github.com/smvueno/j-fruits/blob/main/LICENSE", "author": {"@id": "https://smvueno.github.io/j-fruits/#jens"}, "creator": {"@id": "https://smvueno.github.io/j-fruits/#jens"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "@id": "https://smvueno.github.io/j-fruits/#jens", "name": "Jens Madsen", "jobTitle": "Photographer and app maker", "image": "https://smvueno.github.io/j-fruits/img/jens.png", "url": "https://smvueno.github.io/", "sameAs": ["https://ko-fi.com/jensmadsen", "https://github.com/smvueno"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is J-FRUITS free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, completely. No ads, no sign-up and no download. Open the page and play. If you love it, you can buy me a coffee on Ko-fi."}}, {"@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes! J-FRUITS runs in the browser on iPhone, Android, tablets and computers. Drag to aim and let go to drop. On a computer the mouse works the same way."}}, {"@type": "Question", "name": "Can I play offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open the game once with internet and it keeps working offline after that. Scores you save offline go to the leaderboard when you are back online."}}, {"@type": "Question", "name": "How do I install it on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "On iPhone or iPad, open the game in Safari, tap Share and then Add to Home Screen. On Android or a computer, tap the download button next to Play on the start screen, or choose Install app in the browser menu. It then opens full screen, like a normal app."}}, {"@type": "Question", "name": "How does the leaderboard work?", "acceptedAnswer": {"@type": "Answer", "text": "When a round ends, type a name (up to 10 letters) to save your score to the world ranking. Tap the globe button on the start screen to switch between the world ranking and your own best scores."}}, {"@type": "Question", "name": "What happens when I reach the Watermelon?", "acceptedAnswer": {"@type": "Answer", "text": "Hitting the Watermelon kind of resets the board, so you can keep going and try to get even further. Getting there is already hard, though!"}}, {"@type": "Question", "name": "Who made J-FRUITS?", "acceptedAnswer": {"@type": "Answer", "text": "Jens Madsen, a photographer who makes apps and games. He also made J-MOUNT, J-SOCIAL, J-SLIME and J Telegram Bridge."}}, {"@type": "Question", "name": "Can I use J-FRUITS in my product or event?", "acceptedAnswer": {"@type": "Answer", "text": "Playing it at your event or in your company is free. Selling it, putting it in a paid product, or charging for hosting or running it needs a deal. A custom version for your brand or event is possible too. Email jens at harudigi dot com and let's talk."}}]}</script>
@@ -38,6 +39,8 @@
   --sky1:#7fa3f1; --sky2:#c9dbff; --sky3:#eef4ff;
   --grass:#76c043; --grass-dk:#2f7d32;
   --yellow:#facc15; --red:#991b1b; --green:#15803d;
+  --focus:#2563eb; --kofi:#dc2626; --ok:#bbf7d0; --tip:#fff7cc; --deal:#e3f0ff;
+  --ink2:#262b38; --ink3:#3b4150; --grass-ink:#1f3d12;
   --r:26px;
 }
 *{box-sizing:border-box;margin:0}
@@ -45,7 +48,9 @@ html{scroll-behavior:smooth}
 body{font:400 18px/1.55 "Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased}
 img,video{display:block;max-width:100%;height:auto}
 a{color:inherit}
-:focus-visible{outline:3px solid #2563eb;outline-offset:3px;border-radius:8px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
+.sprite{position:absolute;width:0;height:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:absolute;left:-999px;top:8px;background:#fff;padding:6px 12px;border:2px solid var(--ink);border-radius:10px;z-index:9}
 .skip:focus{left:8px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
@@ -68,8 +73,8 @@ a{color:inherit}
   100%{opacity:1;transform:none}
 }
 .tagline{font-size:clamp(1.3rem,2.6vw,1.75rem);font-weight:700;color:var(--red);margin-top:14px;letter-spacing:.01em}
-.sell{font-size:1.2rem;max-width:34ch;margin-top:12px;color:#262b38}
-.play{display:inline-flex;align-items:center;justify-content:center;gap:14px;margin-top:28px;padding:18px 46px 18px 38px;font-weight:700;font-size:1.75rem;line-height:1;color:#fff;text-decoration:none;background:linear-gradient(180deg,#22a653,var(--green));border:3px solid var(--ink);border-radius:999px;box-shadow:0 7px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .12s ease,box-shadow .12s ease}
+.sell{font-size:1.2rem;max-width:34ch;margin-top:12px;color:var(--ink2)}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:14px;margin-top:28px;padding:18px 46px 18px 38px;font-weight:700;font-size:1.75rem;line-height:1;color:#fff;text-decoration:none;background:var(--green);border:3px solid var(--ink);border-radius:999px;box-shadow:0 7px 0 var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .12s ease,box-shadow .12s ease}
 .play svg{width:28px;height:28px;flex:none}
 .play:hover{transform:translateY(-2px);box-shadow:0 9px 0 var(--ink)}
 .play:active{transform:translateY(6px);box-shadow:0 1px 0 var(--ink)}
@@ -82,7 +87,11 @@ a{color:inherit}
 .d-melon{width:122px;left:-58px;bottom:-26px;transform:rotate(-14deg)}
 .d-cherry{width:56px;right:-22px;top:-20px;transform:rotate(12deg)}
 .stage figcaption{margin-top:34px;text-align:center;font-size:.95rem;color:var(--mut)}
+.vtoggle{display:block;margin:10px auto 0;padding:6px 16px;font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.vtoggle:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .ground{display:block;width:100%;height:70px;margin-top:-6px}
+.wave-fill{fill:var(--grass)}
+.wave-line{fill:none;stroke:var(--grass-dk);stroke-width:5}
 
 /* Sections */
 .block{padding:84px 0 0}
@@ -96,28 +105,35 @@ a{color:inherit}
 .rung .fruit > img{width:var(--s);filter:drop-shadow(3px 3px 0 rgba(26,26,26,.85))}
 .rung .pic{position:relative;display:flex;align-items:flex-end;justify-content:center}
 .rung .pic img{filter:drop-shadow(3px 3px 0 rgba(26,26,26,.85))}
-/* Two strawberries pressing into each other */
+/* Two strawberries press together once, when the card scrolls into view, and end as a Grape */
 .pair img{width:80px;transform-origin:50% 100%}
-.pair img:first-child{transform:translateX(9px);animation:pairL 2.6s ease-in-out infinite}
-.pair img:last-child{transform:translateX(-9px);animation:pairR 2.6s ease-in-out infinite}
-@keyframes pairL{0%,100%{transform:translateX(-2px)}45%,62%{transform:translateX(9px)}}
-@keyframes pairR{0%,100%{transform:translateX(2px)}45%,62%{transform:translateX(-9px)}}
+.pair img:first-child{transform:translateX(9px)}
+.pair img:nth-child(2){transform:translateX(-9px)}
+.pair .merged{position:absolute;left:50%;bottom:0;width:104px;margin-left:-52px;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .pair.go img:first-child{animation:pairL 1.4s ease-in forwards}
+  .pair.go img:nth-child(2){animation:pairR 1.4s ease-in forwards}
+  .pair.go .merged{animation:grape .35s ease-out 1.2s forwards}
+}
+@keyframes pairL{0%{transform:translateX(-2px)}80%{transform:translateX(9px);opacity:1}100%{transform:translateX(9px);opacity:0}}
+@keyframes pairR{0%{transform:translateX(2px)}80%{transform:translateX(-9px);opacity:1}100%{transform:translateX(-9px);opacity:0}}
+@keyframes grape{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 /* The three power-ups in a little pile */
 .powerups{width:172px;height:150px}
 .powerups img{position:absolute;bottom:0}
 .pu-tomato{width:86px;left:4px}
 .pu-bomb{width:72px;right:6px}
-.pu-star{width:68px;left:50%;margin-left:-36px;bottom:70px !important;transform:rotate(-10deg)}
+.powerups .pu-star{width:68px;left:50%;margin-left:-36px;bottom:70px;transform:rotate(-10deg)}
 /* What you see after a great round */
 .record{flex-direction:column;align-items:center;gap:14px;padding-bottom:16px}
-.record .frenzy{font-weight:700;font-size:2rem;line-height:1;color:#facc15;-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;text-shadow:.05em .05em 0 var(--ink);transform:rotate(-6deg);letter-spacing:.02em}
+.record .frenzy{font-weight:700;font-size:2rem;line-height:1;color:var(--yellow);-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;text-shadow:.05em .05em 0 var(--ink);transform:rotate(-6deg);letter-spacing:.02em}
 .record .badge{display:inline-flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:7px 14px;font-weight:700;font-size:1rem;line-height:1;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);transform:rotate(3deg)}
-.record .badge svg{width:20px;height:20px;flex:none}
+.record .badge svg{width:20px;height:20px;flex:none;fill:var(--yellow);stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* J-FRUITS on a phone home screen, no internet */
-.phone{width:92px;height:150px;margin-bottom:6px;flex-direction:column;align-items:center !important;justify-content:center !important;gap:5px;border:4px solid var(--ink);border-radius:20px;background:linear-gradient(180deg,var(--sky2),var(--sky3));box-shadow:4px 4px 0 var(--ink);font-size:.72rem;font-weight:700}
+.rung .pic.phone{width:92px;height:150px;margin-bottom:6px;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:4px solid var(--ink);border-radius:20px;background:linear-gradient(180deg,var(--sky2),var(--sky3));box-shadow:4px 4px 0 var(--ink);font-size:.72rem;font-weight:700}
 .phone::before{content:"";position:absolute;top:7px;width:26px;height:5px;border-radius:3px;background:var(--ink)}
 .phone::after{content:"";position:absolute;bottom:7px;width:30px;height:4px;border-radius:2px;background:var(--ink)}
-.phone img{width:52px;height:52px;filter:none !important}
+.rung .pic.phone img{width:52px;height:52px;filter:none}
 .phone .offline{position:absolute;right:-44px;top:22px;display:inline-flex;align-items:center;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 9px;font-size:.8rem;line-height:1;white-space:nowrap;box-shadow:2px 2px 0 var(--ink);transform:rotate(7deg)}
 .phone .offline svg{width:15px;height:15px;flex:none}
 .rung h3{font-size:1.3rem;font-weight:700;margin-top:16px;line-height:1.2}
@@ -134,7 +150,7 @@ a{color:inherit}
 .app:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
 .app:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
 .app b{display:block;font-size:1.25rem;font-weight:700}
-.app span{display:block;font-size:.98rem;color:#3b4150;margin-top:4px;line-height:1.4}
+.app span{display:block;font-size:.98rem;color:var(--ink3);margin-top:4px;line-height:1.4}
 .apps .home{grid-column:1/-1}
 .a-home{--bg:#e9ddff}.a-mount{--bg:#dbe8ff}.a-social{--bg:#ffe1ec}.a-slime{--bg:#dcf6cf}.a-tg{--bg:#fff1b8}
 
@@ -142,23 +158,23 @@ a{color:inherit}
 .lic{margin-top:28px;width:100%;border-collapse:separate;border-spacing:0;border:3px solid var(--ink);border-radius:22px;overflow:hidden;background:#fff;font-size:1.05rem}
 .lic th,.lic td{padding:14px 20px;text-align:left;vertical-align:middle}
 .lic th{background:var(--ink);color:#fff;font-weight:600}
-.lic tr+tr td{border-top:2px solid #e6e9f2}
+.lic tbody tr+tr td{border-top:2px solid #e6e9f2}
 .lic td:last-child{width:11.5em}
 .pill{display:inline-block;padding:4px 14px;border-radius:999px;border:2px solid var(--ink);font-weight:600;font-size:.95rem;white-space:nowrap}
-.yes .pill{background:#bbf7d0}
+.yes .pill{background:var(--ok)}
 .no .pill{background:var(--yellow)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:30px}
 .box{border:3px solid var(--ink);border-radius:var(--r);padding:26px 28px 28px;box-shadow:6px 6px 0 var(--ink)}
 .box h3{font-size:1.45rem;font-weight:700;line-height:1.2}
 .box p{margin-top:12px;font-size:1.06rem}
-.tip{background:#fff7cc}
-.deal{background:#e3f0ff}
+.tip{background:var(--tip)}
+.deal{background:var(--deal)}
 .me{display:flex;gap:18px;align-items:center;margin-bottom:16px}
 .me img{width:92px;height:92px;border-radius:50%;border:3px solid var(--ink);object-fit:cover;flex:none}
 .btn{display:inline-flex;align-items:center;gap:10px;margin-top:20px;padding:13px 26px;font-weight:700;font-size:1.12rem;line-height:1.1;text-decoration:none;border:3px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease}
 .btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-.kofi{background:#dc2626;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.kofi{background:var(--kofi);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 .mail{background:#fff;color:var(--ink)}
 .small{font-size:.95rem;color:var(--mut);margin-top:12px}
 
@@ -169,7 +185,7 @@ a{color:inherit}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";position:absolute;right:18px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:var(--yellow);border:2px solid var(--ink);display:grid;place-items:center;font-size:1.3rem;font-weight:700;line-height:1;transition:transform .2s ease}
 .faq details[open] summary::after{transform:rotate(45deg)}
-.faq details p{padding:0 22px 18px;color:#363c4a;max-width:68ch}
+.faq details p{padding:0 22px 18px;color:var(--ink3);max-width:68ch}
 
 /* Footer */
 .end{position:relative;margin-top:170px;background:var(--grass);text-align:center;padding:0 22px 40px}
@@ -180,7 +196,7 @@ a{color:inherit}
 .end .play{margin-top:24px}
 .end .links{margin-top:30px;font-size:.98rem;font-weight:500}
 .end .links a{display:inline-block;margin:0 4px;padding:10px 8px;white-space:nowrap}
-.end .fine{margin-top:10px;font-size:.9rem;color:#1f3d12}
+.end .fine{margin-top:10px;font-size:.9rem;color:var(--grass-ink)}
 
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;text-align:center;padding-top:36px;gap:10px}
@@ -215,12 +231,13 @@ a{color:inherit}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .wordmark .l,.pair img{animation:none}
+  .wordmark .l{animation:none}
   .play,.btn,.app,.faq summary::after{transition:none}
 }
 </style>
 </head>
 <body>
+<svg class="sprite" aria-hidden="true"><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a1.3 1.3 0 0 0 2 1.1l11.2-7.2a1.3 1.3 0 0 0 0-2.2L9 3.7a1.3 1.3 0 0 0-2 1.1Z" fill="currentColor"/></symbol></svg>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="sky">
@@ -232,7 +249,7 @@ a{color:inherit}
       <h1 class="wordmark"><span class="l" style="--i:0">J</span><span class="l" style="--i:1">-</span><span class="l f" style="--i:2">F</span><span class="l f" style="--i:3">R</span><span class="l f" style="--i:4">U</span><span class="l f" style="--i:5">I</span><span class="l f" style="--i:6">T</span><span class="l f" style="--i:7">S</span></h1>
       <p class="tagline">The fruit merge game you can throw</p>
       <p class="sell">Drop or throw fruits and merge two of a kind until you reach the Watermelon. Just one more round. Promise!</p>
-      <a class="play" href="play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1.3 1.3 0 0 0 2 1.1l11.2-7.2a1.3 1.3 0 0 0 0-2.2L9 3.7a1.3 1.3 0 0 0-2 1.1Z" fill="currentColor"/></svg>Play now</a>
+      <a class="play" href="play/"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg>Play now</a>
       <p class="free">Free · no download · works on your phone</p>
     </div>
     <figure class="stage">
@@ -247,22 +264,23 @@ a{color:inherit}
       <img class="deco d-cherry" src="/img/fruits/cherry.svg" width="100" height="100" alt="">
       </div>
       <figcaption>A real round, straight from the game.</figcaption>
+      <button type="button" class="vtoggle" id="vtoggle">Pause clip</button>
     </figure>
   </div>
-  <svg class="ground" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 C 160 6, 300 44, 470 28 S 790 4, 960 24 S 1280 46, 1440 18 V70 H0 Z" fill="#76c043"/><path d="M0 26 C 160 6, 300 44, 470 28 S 790 4, 960 24 S 1280 46, 1440 18" fill="none" stroke="#2f7d32" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="ground" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path class="wave-fill" d="M0 26 C 160 6, 300 44, 470 28 S 790 4, 960 24 S 1280 46, 1440 18 V70 H0 Z"/><path class="wave-line" d="M0 26 C 160 6, 300 44, 470 28 S 790 4, 960 24 S 1280 46, 1440 18" vector-effect="non-scaling-stroke"/></svg>
 </header>
 
 <main id="main">
   <section class="block" aria-labelledby="why">
     <div class="wrap">
       <h2 class="h2" id="why">Why you'll love it</h2>
-      <p class="sub">Every merge makes a bigger fruit. Here's what makes it so hard to put down.</p>
+      <p class="sub">Every merge makes a bigger fruit. Here is what the game gives you.</p>
       <ul class="ladder">
-        <li class="rung"><div class="fruit"><div class="pic pair" role="img" aria-label="Two strawberries about to merge"><img src="/img/fruits/strawberry.svg" width="100" height="100" alt=""><img src="/img/fruits/strawberry.svg" width="100" height="100" alt=""></div></div><h3>Drop it or throw it</h3><p>Drop a fruit gently, or flick it for a throw. Throw it hard and things speed up!</p></li>
-        <li class="rung"><div class="fruit"><div class="pic powerups" role="img" aria-label="The three power-ups: the Rainbow Star, the Bomb and the Tomato"><img class="pu-tomato" src="/img/fruits/tomato.svg" width="100" height="100" alt=""><img class="pu-bomb" src="/img/fruits/bomb.svg" width="100" height="126" alt=""><img class="pu-star" src="/img/fruits/rainbow-star.svg" width="100" height="100" alt=""></div></div><h3>Power-ups</h3><p>The Rainbow Star merges with anything. Bombs burst fruits into little ones. The Tomato slurps up a whole kind!</p></li>
-        <li class="rung"><div class="fruit"><div class="pic record" role="img" aria-label="FRENZY and NEW RECORD, as the game shows them"><span class="frenzy">FRENZY!!</span><span class="badge"><svg viewBox="0 0 24 24" fill="#facc15" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18" fill="none"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6" fill="none"/></svg>NEW RECORD!</span></div></div><h3>Top the world ranking</h3><p>Chain merges, fill the juice, start a Frenzy. Then put your name on the world ranking.</p></li>
+        <li class="rung"><div class="fruit"><div class="pic pair" role="img" aria-label="Two strawberries merging into a Grape"><img src="/img/fruits/strawberry.svg" width="100" height="100" alt=""><img src="/img/fruits/strawberry.svg" width="100" height="100" alt=""><img class="merged" src="/img/fruits/grape.svg" width="100" height="100" alt=""></div></div><h3>Drop it or throw it</h3><p>Drop a fruit gently, or flick it for a throw. Throw it hard and things speed up.</p></li>
+        <li class="rung"><div class="fruit"><div class="pic powerups" role="img" aria-label="The three power-ups: the Rainbow Star, the Bomb and the Tomato"><img class="pu-tomato" src="/img/fruits/tomato.svg" width="100" height="100" alt=""><img class="pu-bomb" src="/img/fruits/bomb.svg" width="100" height="126" alt=""><img class="pu-star" src="/img/fruits/rainbow-star.svg" width="100" height="100" alt=""></div></div><h3>Power-ups</h3><p>The Rainbow Star merges with anything. Bombs burst fruits into little ones. The Tomato slurps up a whole kind.</p></li>
+        <li class="rung"><div class="fruit"><div class="pic record" role="img" aria-label="FRENZY and NEW RECORD, as the game shows them"><span class="frenzy">FRENZY!!</span><span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18" fill="none"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6" fill="none"/></svg>NEW RECORD!</span></div></div><h3>Top the world ranking</h3><p>Chain merges, fill the juice, start a Frenzy. Then put your name on the world ranking.</p></li>
         <li class="rung"><div class="fruit"><div class="pic phone" role="img" aria-label="The J-FRUITS app on a phone home screen, playing offline"><img src="/pwa-192x192.png" width="52" height="52" alt=""><span>J-FRUITS</span><span class="offline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>Offline</span></div></div><h3>On your phone, offline</h3><p>Add it to your home screen and it opens like an app. No internet? Still plays.</p></li>
-        <li class="rung"><div class="fruit"><img src="/img/fruits/watermelon.svg" width="100" height="100" alt="" style="--s:156px"></div><h3>The Watermelon</h3><p>Cherry, Strawberry, Grape and on and on. Can you merge all the way up to the big one?</p></li>
+        <li class="rung"><div class="fruit"><img src="/img/fruits/watermelon.svg" width="100" height="100" alt="" style="--s:156px"></div><h3>The Watermelon</h3><p>Cherry, Strawberry, Grape and on and on. Merge your way up to the big one.</p></li>
       </ul>
     </div>
   </section>
@@ -273,7 +291,7 @@ a{color:inherit}
         <img class="story-me" src="/img/jens.png" width="140" height="140" loading="lazy" alt="Jens Madsen">
         <h2 class="h2" id="made">Made by Jens</h2>
         <p>Hi, I'm Jens Madsen! I'm a photographer, and I make apps and games in my spare time.</p>
-        <p>J-FRUITS started as a little game for my bro, who is also called Jens. Then it got bigger and juicier, and now I want everyone to play it. Have fun! 😊</p>
+        <p>J-FRUITS started as a little game for my bro, who is also called Jens. Then it got bigger and juicier, and now I want everyone to play it. Have fun!</p>
       </div>
       <div class="more">
         <h3>More fun things from Jens</h3>
@@ -293,13 +311,16 @@ a{color:inherit}
       <h2 class="h2" id="lic-h">Free to use. Not free to sell.</h2>
       <p class="sub">J-FRUITS is made by one person, Jens Madsen. Play it as much as you like. Selling it is reserved.</p>
       <table class="lic">
-        <tr><th scope="col">You want to</th><th scope="col">Allowed?</th></tr>
+        <caption class="sr">What you may do with J-FRUITS</caption>
+        <thead><tr><th scope="col">You want to</th><th scope="col">Allowed?</th></tr></thead>
+        <tbody>
         <tr><td>Play J-FRUITS at home or at work</td><td class="yes"><span class="pill">Yes, free</span></td></tr>
         <tr><td>Put it on all computers in your company</td><td class="yes"><span class="pill">Yes, free</span></td></tr>
         <tr><td>Play it at your event</td><td class="yes"><span class="pill">Yes, free</span></td></tr>
         <tr><td>Change it and share your version for free, with credit to Jens Madsen</td><td class="yes"><span class="pill">Yes, free</span></td></tr>
         <tr><td>Sell J-FRUITS or a renamed copy</td><td class="no"><span class="pill">Needs a deal</span></td></tr>
         <tr><td>Charge people for hosting, installing or running it, or put it in a paid product</td><td class="no"><span class="pill">Needs a deal</span></td></tr>
+        </tbody>
       </table>
       <div class="two">
         <div class="box tip" id="support">
@@ -336,7 +357,7 @@ a{color:inherit}
 </main>
 
 <footer class="end">
-  <svg class="end-wave" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 200 8, 380 40, 620 24 S 1060 4, 1240 22 S 1400 34, 1440 26 V46 H0 Z" fill="#76c043"/><path d="M0 30 C 200 8, 380 40, 620 24 S 1060 4, 1240 22 S 1400 34, 1440 26" fill="none" stroke="#2f7d32" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="end-wave" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path class="wave-fill" d="M0 30 C 200 8, 380 40, 620 24 S 1060 4, 1240 22 S 1400 34, 1440 26 V46 H0 Z"/><path class="wave-line" d="M0 30 C 200 8, 380 40, 620 24 S 1060 4, 1240 22 S 1400 34, 1440 26" vector-effect="non-scaling-stroke"/></svg>
   <div class="row" role="img" aria-label="Every fruit in order, from the Cherry up to the Watermelon">
     <img src="/img/fruits/cherry.svg" width="100" height="100" alt="" style="--w:16px">
     <img src="/img/fruits/strawberry.svg" width="100" height="100" alt="" style="--w:24px">
@@ -350,7 +371,7 @@ a{color:inherit}
     <img src="/img/fruits/watermelon.svg" width="100" height="100" alt="" style="--w:116px">
   </div>
   <h2 class="h2">Your first Watermelon is waiting</h2>
-  <a class="play" href="play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1.3 1.3 0 0 0 2 1.1l11.2-7.2a1.3 1.3 0 0 0 0-2.2L9 3.7a1.3 1.3 0 0 0-2 1.1Z" fill="currentColor"/></svg>Play now</a>
+  <a class="play" href="play/"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg>Play now</a>
   <p class="links"><a href="https://github.com/smvueno/j-fruits">Source on GitHub</a> <a href="https://github.com/smvueno/j-fruits/blob/main/LICENSE">Licence</a> <a href="https://ko-fi.com/jensmadsen">Ko-fi</a> <a href="llms.txt">llms.txt</a></p>
   <p class="fine">J-FRUITS © 2026 Jens Madsen. Free to play and share, not to sell (MIT with the Commons Clause).</p>
 </footer>
@@ -367,10 +388,34 @@ document.querySelectorAll('[data-mail]').forEach(function (el) {
     el.textContent = addr;
   }
 });
-// Respect reduced motion: keep the poster still instead of looping the clip.
-if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.querySelectorAll('video[autoplay]').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
-}
+// Hero clip: play only while on screen, and let the visitor pause it. Reduced motion starts it paused.
+(function () {
+  var v = document.querySelector('video[autoplay]'), b = document.getElementById('vtoggle');
+  if (!v || !b) return;
+  var userPaused = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show() { b.textContent = userPaused ? 'Play clip' : 'Pause clip'; }
+  if (userPaused) { v.removeAttribute('autoplay'); v.pause(); }
+  show();
+  b.addEventListener('click', function () {
+    userPaused = !userPaused;
+    if (userPaused) v.pause(); else v.play();
+    show();
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (e) {
+      if (e[0].isIntersecting) { if (!userPaused) v.play(); } else v.pause();
+    }).observe(v);
+  }
+})();
+// Strawberries merge into a Grape once, when their card scrolls into view.
+(function () {
+  var pair = document.querySelector('.pair');
+  if (!pair || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (e) {
+    if (e[0].isIntersecting) { pair.classList.add('go'); io.disconnect(); }
+  }, { threshold: 0.8 });
+  io.observe(pair);
+})();
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "b7aed905c6ab4e6bb34e9874672ecbb5"}'></script>
 </body>
