@@ -57,6 +57,36 @@ test.describe('play stats', () => {
         expect(out[1]).toBe(B + 'e=end&k=new&d=95&f=6&s=4321&a=0');
     });
 
+    test('a merge after the last spawn raises maxTier (f), specials never count', async ({ page }) => {
+        await page.goto('/play/');
+        const r = await page.evaluate(async () => {
+            // @ts-ignore served by the Vite dev server
+            const { GameLogic } = await import(/* @vite-ignore */ '/services/GameLogic.ts');
+            // @ts-ignore
+            const { Particle } = await import(/* @vite-ignore */ '/types/GameObjects.ts');
+            // @ts-ignore
+            const { FRUIT_DEFS } = await import(/* @vite-ignore */ '/constants.ts');
+            const noop = () => { };
+            const engine: any = {
+                stats: { bestCombo: 0, maxTier: 2 }, fruits: [], nextId: 1, settings: { hapticsEnabled: false },
+                scoreController: { handleMerge: () => 10, getChainCount: () => 1 },
+                onPointEvent: noop, onMaxFruit: () => { throw new Error('HUD must not be touched'); },
+                removeParticle: noop, renderSystem: { createSprite: noop },
+                effectSystem: { createMergeEffect: noop }, audio: { playMergeSound: noop },
+            };
+            const logic = new GameLogic(engine);
+            (logic as any).applyShockwave = noop;
+            const mk = (t: number) => new Particle(0, 0, FRUIT_DEFS[t], engine.nextId++);
+            logic.merge(mk(5), mk(5));
+            const afterMerge = engine.stats.maxTier;
+            logic.merge(mk(3), mk(3));
+            const afterSmaller = engine.stats.maxTier;
+            logic.merge(mk(97), mk(2)); // rainbow + tier 2 -> tier 3, still below 6
+            return { afterMerge, afterSmaller, final: engine.stats.maxTier };
+        });
+        expect(r).toEqual({ afterMerge: 6, afterSmaller: 6, final: 6 });
+    });
+
     test('offline or missing sendBeacon never throws', async ({ page }) => {
         await page.goto('/play/');
         const r = await page.evaluate(async () => {

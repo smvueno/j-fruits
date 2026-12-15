@@ -54,6 +54,10 @@ export class GameLogic {
         this.engine.fruits.push(newP);
         this.engine.renderSystem.createSprite(newP);
 
+        // Play stats: count the merged fruit right away (nextTier is always a normal fruit, 0..9).
+        // The on-screen LVL is driven by onMaxFruit, which is deliberately not called here.
+        if (nextTier > this.engine.stats.maxTier) this.engine.stats.maxTier = nextTier as FruitTier;
+
         this.engine.effectSystem.createMergeEffect(midX, midY, nextDef.color);
         this.engine.audio.playMergeSound(nextTier);
         this.applyShockwave(midX, midY, 150, 5);
