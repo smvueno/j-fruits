@@ -102,7 +102,9 @@ a{color:inherit}
 .ladder{list-style:none;padding:0;margin-top:34px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px;align-items:start}
 .rung{display:flex;flex-direction:column}
 .rung .fruit{height:170px;display:flex;align-items:flex-end;justify-content:center;border-bottom:6px solid var(--grass);border-radius:0 0 4px 4px;padding-bottom:2px}
+.rung .fruit.tall{height:auto}
 .rung .fruit > img{width:var(--s)}
+.rung .fruit > img.shot{border-radius:18px}
 .rung .pic{position:relative;display:flex;align-items:flex-end;justify-content:center}
 .rung .fruit > img,.rung .pic img{filter:var(--drop)}
 /* Two strawberries press together once, when the card scrolls into view, and end as a Grape */
@@ -129,13 +131,6 @@ a{color:inherit}
 .record .frenzy{font-weight:700;font-size:2rem;line-height:1;color:var(--yellow);-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;text-shadow:.05em .05em 0 var(--ink);transform:rotate(-6deg);letter-spacing:.02em}
 .record .badge{display:inline-flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:7px 14px;font-weight:700;font-size:1rem;line-height:1;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);transform:rotate(3deg)}
 .record .badge svg{width:20px;height:20px;flex:none;fill:var(--yellow);stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* J-FRUITS on a phone home screen, no internet */
-.rung .pic.phone{width:92px;height:150px;margin-bottom:6px;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:4px solid var(--ink);border-radius:20px;background:linear-gradient(180deg,var(--sky2),var(--sky3));box-shadow:4px 4px 0 var(--ink);font-size:.72rem;font-weight:700}
-.phone::before{content:"";position:absolute;top:7px;width:26px;height:5px;border-radius:3px;background:var(--ink)}
-.phone::after{content:"";position:absolute;bottom:7px;width:30px;height:4px;border-radius:2px;background:var(--ink)}
-.rung .pic.phone img{width:52px;height:52px;filter:none}
-.phone .offline{position:absolute;right:-44px;top:22px;display:inline-flex;align-items:center;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 9px;font-size:.8rem;line-height:1;white-space:nowrap;box-shadow:2px 2px 0 var(--ink);transform:rotate(7deg)}
-.phone .offline svg{width:15px;height:15px;flex:none}
 .rung h3{font-size:1.3rem;font-weight:700;margin-top:16px;line-height:1.2}
 .rung p{color:var(--mut);font-size:1rem;margin-top:6px}
 
@@ -276,7 +271,7 @@ a{color:inherit}
         <li class="rung"><div class="fruit"><div class="pic pair" role="img" aria-label="Two strawberries merging into a Grape"><img src="/img/fruits/strawberry.svg" width="100" height="100" alt=""><img src="/img/fruits/strawberry.svg" width="100" height="100" alt=""><img class="merged" src="/img/fruits/grape.svg" width="100" height="100" alt=""></div></div><h3>Drop it or throw it</h3><p>Drop a fruit gently, or flick it for a throw. Throw it hard and things speed up.</p></li>
         <li class="rung"><div class="fruit"><div class="pic powerups" role="img" aria-label="The three power-ups: the Rainbow Star, the Bomb and the Tomato"><img class="pu-tomato" src="/img/fruits/tomato.svg" width="100" height="100" alt=""><img class="pu-bomb" src="/img/fruits/bomb.svg" width="100" height="126" alt=""><img class="pu-star" src="/img/fruits/rainbow-star.svg" width="100" height="100" alt=""></div></div><h3>Power-ups</h3><p>The Rainbow Star merges with anything. Bombs burst fruits into little ones. The Tomato slurps up a whole kind.</p></li>
         <li class="rung"><div class="fruit"><div class="pic record" role="img" aria-label="FRENZY and NEW RECORD, as the game shows them"><span class="frenzy">FRENZY!!</span><span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18" fill="none"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6" fill="none"/></svg>NEW RECORD!</span></div></div><h3>Top the world ranking</h3><p>Chain merges, fill the juice, start a Frenzy. Then put your name on the world ranking.</p></li>
-        <li class="rung"><div class="fruit"><div class="pic phone" role="img" aria-label="The J-FRUITS app on a phone home screen, playing offline"><img src="/pwa-192x192.png" width="52" height="52" alt=""><span>J-FRUITS</span><span class="offline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>Offline</span></div></div><h3>On your phone, offline</h3><p>Add it to your home screen and it opens like an app. No internet? Still plays.</p></li>
+        <li class="rung"><div class="fruit tall"><img class="shot" src="/img/offline-phone.webp" width="320" height="693" loading="lazy" alt="J-FRUITS mid-game on an iPhone in Airplane mode, with a x10 chain bonus" style="--s:160px"></div><h3>On your phone, offline</h3><p>Add it to your home screen and it opens like an app. No internet? Still plays.</p></li>
         <li class="rung"><div class="fruit"><img src="/img/fruits/watermelon.svg" width="100" height="100" alt="" style="--s:156px"></div><h3>The Watermelon</h3><p>Cherry, Strawberry, Grape and on and on. Merge your way up to the big one.</p></li>
       </ul>
     </div>
