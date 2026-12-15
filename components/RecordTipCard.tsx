@@ -1,4 +1,5 @@
 import React from 'react';
+import { trackKofi } from '../services/playStats';
 
 export const RecordTipCard: React.FC = () => (
   <div
@@ -20,6 +21,7 @@ export const RecordTipCard: React.FC = () => (
         href="https://ko-fi.com/jensmadsen"
         target="_blank"
         rel="noopener"
+        onClick={() => trackKofi('record')}
         className="inline-block mt-2 sm:mt-0 shrink-0 text-sm font-bold bg-amber-500 hover:bg-amber-400 text-white px-3 py-1.5 rounded-xl active:scale-95 transition-all"
       >
         Tip on Ko-fi

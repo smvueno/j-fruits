@@ -27,7 +27,7 @@ test.describe('play stats', () => {
             localStorage.setItem('jfruits.lastPlayed', '2000-01-01');
             m.playStart();
         `);
-        expect(out).toEqual([B + 'e=start&k=new', B + 'e=start&k=again', B + 'e=start&k=back']);
+        expect(out).toEqual([B + 'e=start&k=new&a=0', B + 'e=start&k=again&a=0', B + 'e=start&k=back&a=0']);
         const stored = await page.evaluate(() => [localStorage.getItem('jfruits.firstPlayed'), localStorage.getItem('jfruits.lastPlayed')]);
         expect(stored[0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(stored[1]).toBe(stored[0]);
@@ -46,15 +46,15 @@ test.describe('play stats', () => {
             localStorage.setItem('jfruits.lastPlayed', '2026-06-10');
             m.playStart();
         `);
-        expect(out).toEqual([B + 'e=start&k=back', B + 'e=start&k=again']);
+        expect(out).toEqual([B + 'e=start&k=back&b=8-30&a=0', B + 'e=start&k=again&a=0']);
         expect(await page.evaluate(() => localStorage.getItem('jfruits.lastPlayed'))).toBe('2026-06-10');
     });
 
     test('end sends kind, whole seconds and score', async ({ page }) => {
         const out = await run(page, `
-            localStorage.clear(); m.playStart(); m.playEnd(4321, 95999);
+            localStorage.clear(); m.playStart(); m.playEnd(4321, 95999, 6);
         `);
-        expect(out[1]).toBe(B + 'e=end&k=new&d=95&s=4321');
+        expect(out[1]).toBe(B + 'e=end&k=new&d=95&f=6&s=4321&a=0');
     });
 
     test('offline or missing sendBeacon never throws', async ({ page }) => {
@@ -79,5 +79,100 @@ test.describe('play stats', () => {
         expect(await page.evaluate(() => (window as any).__r)).toEqual([false, true, false, false, true]);
         expect(await page.evaluate(() => localStorage.getItem('jfruits.best'))).toBe('101');
         expect(out.length).toBe(2);
+    });
+
+    test('b buckets: 1, 5, 20, 40 days ago', async ({ page }) => {
+        const out = await run(page, `
+            const p = (n) => String(n).padStart(2, '0');
+            const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+            for (const n of [1, 5, 20, 40]) {
+                localStorage.setItem('jfruits.firstPlayed', ago(n)); localStorage.setItem('jfruits.lastPlayed', ago(n));
+                m.playStart();
+            }
+        `);
+        expect(out).toEqual([
+            B + 'e=start&k=back&b=1&a=0', B + 'e=start&k=back&b=2-7&a=0',
+            B + 'e=start&k=back&b=8-30&a=0', B + 'e=start&k=back&b=31+&a=0',
+        ]);
+    });
+
+    test('a is 1 in standalone display mode, and via navigator.standalone', async ({ page }) => {
+        await page.addInitScript(() => {
+            const real = window.matchMedia.bind(window);
+            window.matchMedia = ((q: string) => q.includes('standalone') ? ({ matches: true, media: q } as any) : real(q)) as any;
+        });
+        const out = await run(page, `localStorage.clear(); m.playStart(); m.playEnd(1, 1000, 0);`);
+        expect(out).toEqual([B + 'e=start&k=new&a=1', B + 'e=end&k=new&d=1&f=0&s=1&a=1']);
+        const ios = await run(page, `
+            window.matchMedia = () => ({ matches: false });
+            Object.defineProperty(navigator, 'standalone', { configurable: true, value: true });
+            m.playStart();
+        `);
+        expect(ios[0]).toMatch(/&a=1$/);
+    });
+
+    test('f is clamped to 9 and omitted when unknown', async ({ page }) => {
+        const out = await run(page, `m.playEnd(1, 1000, 10); m.playEnd(1, 1000);`);
+        expect(out[0]).toContain('&f=9&');
+        expect(out[1]).not.toContain('f=');
+    });
+
+    test('kofi and share beacons carry the kind', async ({ page }) => {
+        const out = await run(page, `
+            localStorage.clear(); m.playStart();
+            m.trackKofi('record'); m.trackKofi('link'); m.trackShare('shared'); m.trackShare('copied');
+        `);
+        expect(out.slice(1)).toEqual([
+            B + 'e=kofi&k=new&x=record&a=0', B + 'e=kofi&k=new&x=link&a=0',
+            B + 'e=share&k=new&x=shared&a=0', B + 'e=share&k=new&x=copied&a=0',
+        ]);
+    });
+
+    // Component level: the real GameOverScreen through the share-test harness.
+    async function mountScreen(page: Page, pb: boolean, shareImpl: string) {
+        await page.route('https://ko-fi.com/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
+        await page.addInitScript((impl) => {
+            (window as any).__beacons = [];
+            Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: (u: string) => { (window as any).__beacons.push(u); return true; } });
+            Object.defineProperty(navigator, 'share', { configurable: true, value: impl === 'none' ? undefined : (impl === 'ok' ? () => Promise.resolve() : () => Promise.reject(new DOMException('x', 'AbortError'))) });
+        }, shareImpl);
+        await page.goto('/play/');
+        await page.evaluate(async (pbest) => {
+            // @ts-ignore
+            const m = await import(/* @vite-ignore */ '/tests/harness/mountGameOver.tsx');
+            m.mountGameOver(500, [], false, pbest);
+        }, pb);
+        await expect(page.getByText('GAME OVER')).toBeVisible();
+    }
+    const beacons = (page: Page) => page.evaluate(() => (window as any).__beacons as string[]);
+
+    test('share: shared, copied, and cancelled sends nothing', async ({ page, context }) => {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        await mountScreen(page, false, 'ok');
+        await page.getByRole('button', { name: /share my score/i }).click();
+        await expect.poll(() => beacons(page)).toEqual([B + 'e=share&k=new&x=shared&a=0']);
+
+        const p2 = await context.newPage();
+        await p2.route('https://ko-fi.com/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
+        await mountScreen(p2, false, 'cancel');
+        await p2.getByRole('button', { name: /share my score/i }).click();
+        await p2.waitForTimeout(400);
+        expect(await beacons(p2)).toEqual([]);
+
+        const p3 = await context.newPage();
+        await mountScreen(p3, false, 'none');
+        await p3.getByRole('button', { name: /share my score/i }).click();
+        await expect.poll(() => beacons(p3)).toEqual([B + 'e=share&k=new&x=copied&a=0']);
+    });
+
+    test('kofi: small link on a normal game over, card button on a record', async ({ page, context }) => {
+        await mountScreen(page, false, 'none');
+        await page.getByRole('link', { name: /tip jens a coffee/i }).click();
+        await expect.poll(() => beacons(page)).toEqual([B + 'e=kofi&k=new&x=link&a=0']);
+
+        const p2 = await context.newPage();
+        await mountScreen(p2, true, 'none');
+        await p2.getByRole('link', { name: /tip on ko-fi/i }).click();
+        await expect.poll(() => beacons(p2)).toEqual([B + 'e=kofi&k=new&x=record&a=0']);
     });
 });

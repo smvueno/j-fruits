@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Share2, Check } from 'lucide-react';
+import { trackShare } from '../services/playStats';
 
 export const GAME_URL = 'https://smvueno.github.io/j-fruits/play/';
 
@@ -35,6 +36,7 @@ export const ShareScoreButton: React.FC<{ score: number }> = ({ score }) => {
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ text, url: GAME_URL });
+        trackShare('shared');
         return;
       } catch (e) {
         // The player closed the share sheet: do nothing.
@@ -42,6 +44,7 @@ export const ShareScoreButton: React.FC<{ score: number }> = ({ score }) => {
       }
     }
     if (await copyToClipboard(`${text} ${GAME_URL}`)) {
+      trackShare('copied');
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

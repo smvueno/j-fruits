@@ -287,7 +287,7 @@ const App: React.FC = () => {
 
     setIsNewHigh(qualifies);
     setIsPersonalBest(checkPersonalBest(stats.score));
-    playEnd(stats.score, stats.timePlayed);
+    playEnd(stats.score, stats.timePlayed, stats.maxTier);
     setFinalStats(stats);
     setGameState(GameState.GAME_OVER);
   };

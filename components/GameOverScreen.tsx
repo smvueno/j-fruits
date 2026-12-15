@@ -5,6 +5,7 @@ import { Home, RotateCcw, Trophy, Clock } from 'lucide-react';
 import { FRUIT_DEFS } from '../constants';
 import { RankingTable } from './RankingTable';
 import { ShareScoreButton } from './ShareScoreButton';
+import { trackKofi } from '../services/playStats';
 import { RecordTipCard } from './RecordTipCard';
 
 interface GameOverScreenProps {
@@ -167,6 +168,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ stats, isNewHigh
           href="https://ko-fi.com/jensmadsen"
           target="_blank"
           rel="noopener"
+          onClick={() => trackKofi('link')}
           className="mt-3 text-xs md:text-sm font-bold text-slate-600 hover:text-slate-800 underline-offset-2 hover:underline shrink-0"
         >
           Enjoyed it? Tip Jens a coffee ☕
