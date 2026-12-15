@@ -4,6 +4,8 @@ import { GameStats, LeaderboardEntry, FruitTier } from '../types';
 import { Home, RotateCcw, Trophy, Clock } from 'lucide-react';
 import { FRUIT_DEFS } from '../constants';
 import { RankingTable } from './RankingTable';
+import { ShareScoreButton } from './ShareScoreButton';
+import { RecordTipCard } from './RecordTipCard';
 
 interface GameOverScreenProps {
   stats: GameStats;
@@ -101,7 +103,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ stats, isNewHigh
           entries={leaderboard}
           highlightEntry={hasSaved ? { score: stats.score, name: name } : undefined}
           title={isLocalOnly ? "Local History" : "Global Leaderboard"}
-          maxHeight="max-h-[25vh] mb-4"
+          maxHeight="max-h-[25vh] !min-h-[5rem] mb-4"
         />
 
         {/* High Score Name Input - Only if new high score AND not saved */}
@@ -155,6 +157,11 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ stats, isNewHigh
           </button>
         </div>
 
+        <ShareScoreButton score={stats.score} />
+
+        {isNewHigh && isNumberOne ? (
+          <RecordTipCard />
+        ) : (
         <a
           href="https://ko-fi.com/jensmadsen"
           target="_blank"
@@ -163,6 +170,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ stats, isNewHigh
         >
           Enjoyed it? Tip Jens a coffee ☕
         </a>
+        )}
 
       </div>
     </div>
