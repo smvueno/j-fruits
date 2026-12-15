@@ -64,7 +64,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, leaderboard, 
             </span>
           </h1>
           <div className="text-lg md:text-xl font-bold text-red-500 drop-shadow-sm mt-2 tracking-wider">
-            The squishy fruit merge game
+            The fruit merge game you can throw
           </div>
         </div>
 

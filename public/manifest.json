@@ -1,7 +1,7 @@
 {
-  "name": "J-FRUITS: The squishy fruit merge game",
+  "name": "J-FRUITS: The fruit merge game you can throw",
   "short_name": "J-FRUITS",
-  "description": "The squishy fruit merge game",
+  "description": "The fruit merge game you can throw",
   "start_url": "./play/",
   "scope": "./",
   "display": "standalone",

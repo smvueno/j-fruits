@@ -1,6 +1,6 @@
 # J-FRUITS
 
-A cozy, squishy fruit merge game. Drop, swing and merge fruits to reach the Watermelon.
+The fruit merge game you can throw. Drop or throw fruits and merge them up to the Watermelon.
 
 **Play it here:** https://smvueno.github.io/j-fruits/ (the game itself is at https://smvueno.github.io/j-fruits/play/)
 

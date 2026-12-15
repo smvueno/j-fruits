@@ -6,7 +6,7 @@ test.describe('J-FRUITS brand', () => {
         const h1 = page.getByRole('heading', { level: 1 });
         await expect(h1).toContainText('J');
         await expect(h1).toContainText('FRUITS');
-        await expect(page.getByText('The squishy fruit merge game')).toBeVisible();
+        await expect(page.getByText('The fruit merge game you can throw')).toBeVisible();
     });
 
     test('page text has no old name', async ({ page }) => {

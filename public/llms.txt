@@ -1,6 +1,6 @@
 # J-FRUITS
 
-> J-FRUITS is a free, squishy fruit merge game that you play in your web browser. Drop fruits into the box, merge two of the same kind into a bigger one, and keep going from Cherry all the way up to the Watermelon. No download, no sign-up and no ads. It works on phones, tablets and computers, can be installed to the home screen, and keeps working offline. Made by Jens Madsen.
+> J-FRUITS is a free fruit merge game that you play in your web browser. Drop fruits into the box, merge two of the same kind into a bigger one, and keep going from Cherry all the way up to the Watermelon. No download, no sign-up and no ads. It works on phones, tablets and computers, can be installed to the home screen, and keeps working offline. Made by Jens Madsen.
 
 ## Play
 
@@ -12,6 +12,7 @@
 - Drag to aim and let go to drop the fruit. Flick to throw it.
 - Two fruits of the same kind merge into the next one: Cherry, Strawberry, Grape, Clementine, Orange, Apple, Pineapple, Coconut, Pumpkin, Watermelon.
 - Power-ups: the Rainbow Star merges with any fruit, the Bomb bursts nearby fruits into lots of small ones, and the Tomato slurps up every fruit of one kind and spits them out together.
+- Hitting the Watermelon kind of resets the board, so you can keep going and try to go even further. Reaching it is already hard.
 - Merge in a chain to fill the juice and start a Frenzy for extra points.
 - The round ends when the fruits stay above the line for too long.
 - After a round, type a name (up to 10 letters) to put your score on the world ranking.
