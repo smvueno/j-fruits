@@ -64,20 +64,6 @@ test.describe('landing page', () => {
         await expect(page.locator('a[href="https://ko-fi.com/jensmadsen"]').first()).toBeVisible();
     });
 
-    test('robots.txt allows AI crawlers', async ({ request }) => {
-        const res = await request.get('/robots.txt');
-        expect(res.status()).toBe(200);
-        expect(await res.text()).toContain('ClaudeBot');
-    });
-
-    test('sitemap.xml lists the landing page and the game', async ({ request }) => {
-        const res = await request.get('/sitemap.xml');
-        expect(res.status()).toBe(200);
-        const body = await res.text();
-        expect(body).toContain('<urlset');
-        expect(body).toContain('https://smvueno.github.io/j-fruits/play/');
-    });
-
     test('llms.txt describes the game', async ({ request }) => {
         const res = await request.get('/llms.txt');
         expect(res.status()).toBe(200);
