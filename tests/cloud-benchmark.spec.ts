@@ -20,7 +20,7 @@ test.describe('Cloud Rendering Benchmark', () => {
             (window as any).__benchDone = false;
         });
 
-        await page.goto('http://localhost:5100/benchmark-clouds.html');
+        await page.goto('http://localhost:5100/dev/benchmark-clouds.html');
         await page.waitForFunction(() => (window as any).__ready === true, { timeout: 10000 });
         await page.waitForTimeout(300);
 

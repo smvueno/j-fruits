@@ -4,7 +4,8 @@ const urlsToCache = [
     './',
     './index.html',
     './play/',
-    './play/index.html'
+    './play/index.html',
+    './fonts/fredoka-latin.woff2'
 ];
 
 // Install event - cache resources
@@ -84,30 +85,6 @@ self.addEventListener('fetch', (event) => {
             // For other Supabase calls (auth, etc.), always use network
             return event.respondWith(fetch(request));
         }
-        return;
-    }
-
-    // Google Fonts Caching - Cache First Strategy
-    if (request.url.includes('fonts.googleapis.com') || request.url.includes('fonts.gstatic.com')) {
-        event.respondWith(
-            caches.match(request).then((cachedResponse) => {
-                if (cachedResponse) {
-                    return cachedResponse;
-                }
-                const fetchRequest = request.clone();
-                return fetch(fetchRequest).then((response) => {
-                    // Check if valid response (allow opaque responses for CORS)
-                    if (!response || (response.status !== 200 && response.type !== 'opaque') || (response.type !== 'basic' && response.type !== 'cors' && response.type !== 'opaque')) {
-                        return response;
-                    }
-                    const responseToCache = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(request, responseToCache);
-                    });
-                    return response;
-                });
-            })
-        );
         return;
     }
 

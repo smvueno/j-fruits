@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 /* Custom base styles (these often go in @layer base for overrides or specific non-utility styles) */
 @layer base {
@@ -16,7 +17,7 @@
     user-select: none;
     -webkit-user-select: none;
     background: #FFF8E1;
-    font-family: 'Fredoka', 'Segoe UI', sans-serif;
+    font-family: 'Fredoka', 'Fredoka Fallback', 'Segoe UI', sans-serif;
   }
 
   #root {

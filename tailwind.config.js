@@ -7,8 +7,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Fredoka', 'sans-serif'],
-        fredoka: ['Fredoka', 'sans-serif'],
+        sans: ['Fredoka', 'Fredoka Fallback', 'sans-serif'],
+        fredoka: ['Fredoka', 'Fredoka Fallback', 'sans-serif'],
       },
     },
   },
