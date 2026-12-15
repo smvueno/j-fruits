@@ -9,6 +9,7 @@ import { ONLINE_LEADERBOARD } from './constants';
 import { getGlobalLeaderboard, submitScore, performFullSync, subscribeToLeaderboard, unsubscribeFromLeaderboard } from './services/leaderboardService';
 import { offlineManager } from './services/offlineManager';
 import { UpdateModal } from './components/UpdateModal';
+import { playStart, playEnd, checkPersonalBest } from './services/playStats';
 
 declare global {
   interface Window {
@@ -22,6 +23,7 @@ const App: React.FC = () => {
   const [currentScore, setCurrentScore] = useState(0);
   const [finalStats, setFinalStats] = useState<GameStats | null>(null);
   const [isNewHigh, setIsNewHigh] = useState(false);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
   const [globalLeaderboard, setGlobalLeaderboard] = useState<LeaderboardEntry[]>([]);
 
   // Ref to track current game state for event listeners
@@ -255,6 +257,7 @@ const App: React.FC = () => {
 
     setCurrentScore(0);
     setIsPaused(false); // Reset pause state on start
+    playStart();
     setGameState(GameState.PLAYING);
   };
 
@@ -283,6 +286,8 @@ const App: React.FC = () => {
     }
 
     setIsNewHigh(qualifies);
+    setIsPersonalBest(checkPersonalBest(stats.score));
+    playEnd(stats.score, stats.timePlayed);
     setFinalStats(stats);
     setGameState(GameState.GAME_OVER);
   };
@@ -449,6 +454,7 @@ const App: React.FC = () => {
           <GameOverScreen
             stats={finalStats}
             isNewHigh={isNewHigh}
+            isPersonalBest={isPersonalBest}
             leaderboard={activeLeaderboard}
             isLocalOnly={showLocalOnly}
             onRestart={() => handleStart()}

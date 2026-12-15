@@ -7,13 +7,13 @@ test.use({ serviceWorkers: 'block' });
 
 const URL = 'https://smvueno.github.io/j-fruits/play/';
 
-async function mount(page: Page, score: number, board: { name: string; score: number }[], isNewHigh = true) {
+async function mount(page: Page, score: number, board: { name: string; score: number }[], isNewHigh = true, isPersonalBest = false) {
     await page.goto('/play/');
-    await page.evaluate(async ([s, b, h]) => {
+    await page.evaluate(async ([s, b, h, pb]) => {
         // @ts-ignore served by the Vite dev server
         const m = await import(/* @vite-ignore */ '/tests/harness/mountGameOver.tsx');
-        m.mountGameOver(s as number, b as any, h as boolean);
-    }, [score, board, isNewHigh] as const);
+        m.mountGameOver(s as number, b as any, h as boolean, pb as boolean);
+    }, [score, board, isNewHigh, isPersonalBest] as const);
     await expect(page.getByText('GAME OVER')).toBeVisible();
 }
 
@@ -59,8 +59,8 @@ test.describe('Game over: share and Ko-fi', () => {
         expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(URL);
     });
 
-    test('Ko-fi card shows only on a new record, with one Ko-fi ask', async ({ page }) => {
-        await mount(page, 5000, [{ name: 'AAA', score: 100 }]);
+    test('Ko-fi card shows on a personal best, with one Ko-fi ask', async ({ page }) => {
+        await mount(page, 5000, [{ name: 'AAA', score: 100 }], true, true);
         await expect(page.getByTestId('kofi-record-card')).toBeVisible();
         const link = page.locator('a[href="https://ko-fi.com/jensmadsen"]');
         await expect(link).toHaveCount(1);
@@ -70,9 +70,26 @@ test.describe('Game over: share and Ko-fi', () => {
     });
 
     test('normal game over keeps only the small Ko-fi link', async ({ page }) => {
-        await mount(page, 5000, [{ name: 'TOP', score: 999999 }]);
+        await mount(page, 5000, [{ name: 'TOP', score: 999999 }], true, false);
         await expect(page.getByTestId('kofi-record-card')).toHaveCount(0);
         await expect(page.locator('a[href="https://ko-fi.com/jensmadsen"]')).toHaveCount(1);
         await expect(page.getByText(/Tip Jens a coffee/)).toBeVisible();
+    });
+
+    test('world #1 without a personal best shows no card', async ({ page }) => {
+        await mount(page, 5000, [{ name: 'AAA', score: 100 }], true, false);
+        await expect(page.getByTestId('kofi-record-card')).toHaveCount(0);
+        await expect(page.locator('a[href="https://ko-fi.com/jensmadsen"]')).toHaveCount(1);
+    });
+
+    test('personal best far below the world #1 shows the card', async ({ page }) => {
+        await mount(page, 300, [{ name: 'TOP', score: 999999 }], false, true);
+        await expect(page.getByTestId('kofi-record-card')).toBeVisible();
+        await expect(page.locator('a[href="https://ko-fi.com/jensmadsen"]')).toHaveCount(1);
+    });
+
+    test('score 0 never shows the card', async ({ page }) => {
+        await mount(page, 0, [], false, true);
+        await expect(page.getByTestId('kofi-record-card')).toHaveCount(0);
     });
 });

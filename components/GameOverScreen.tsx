@@ -10,6 +10,7 @@ import { RecordTipCard } from './RecordTipCard';
 interface GameOverScreenProps {
   stats: GameStats;
   isNewHigh: boolean;
+  isPersonalBest?: boolean; // beat own best on this device (drives the Ko-fi card)
   leaderboard: LeaderboardEntry[];
   isLocalOnly: boolean;
   onRestart: () => void;
@@ -18,7 +19,7 @@ interface GameOverScreenProps {
   onSync?: () => void;
 }
 
-export const GameOverScreen: React.FC<GameOverScreenProps> = ({ stats, isNewHigh, leaderboard, isLocalOnly, onRestart, onMenu, onSaveScore, onSync }) => {
+export const GameOverScreen: React.FC<GameOverScreenProps> = ({ stats, isNewHigh, isPersonalBest = false, leaderboard, isLocalOnly, onRestart, onMenu, onSaveScore, onSync }) => {
   const [name, setName] = useState('');
   const [hasSaved, setHasSaved] = useState(false);
   const [isCoolingDown, setIsCoolingDown] = useState(true);
@@ -159,7 +160,7 @@ export const GameOverScreen: React.FC<GameOverScreenProps> = ({ stats, isNewHigh
 
         <ShareScoreButton score={stats.score} />
 
-        {isNewHigh && isNumberOne ? (
+        {isPersonalBest && stats.score > 0 ? (
           <RecordTipCard />
         ) : (
         <a

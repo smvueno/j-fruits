@@ -47,6 +47,11 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const { request } = event;
 
+    // Anonymous play counting beacons: never cache, never queue, let the browser send them
+    if (request.url.startsWith('https://j-play.smvueno.workers.dev')) {
+        return;
+    }
+
     // Skip Supabase API calls - use stale-while-revalidate for leaderboard data
     if (request.url.includes('supabase.co')) {
         // For leaderboard endpoints, use stale-while-revalidate
