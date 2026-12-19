@@ -141,8 +141,11 @@ const App: React.FC = () => {
     if ('serviceWorker' in navigator) {
       const swPath = `${import.meta.env.BASE_URL}sw.js`;
 
+      // Reload only when an update takes over. On the very first visit the new worker also takes
+      // control (clients.claim), and a reload then could throw the player out of a game just started.
+      const hadController = !!navigator.serviceWorker.controller;
       const handleControllerChange = () => {
-        window.location.reload();
+        if (hadController) window.location.reload();
       };
 
       // Store cleanup function for registration listeners
