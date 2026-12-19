@@ -10,7 +10,13 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.warn('Supabase URL or Anon Key is missing. Leaderboard will be local-only.');
 }
 
+// A server that never answers must not hold up saving a score (it is stored locally after the upload try):
+// every leaderboard request gives up after 8 s, and the score waits in pendingScores for the next sync.
+const fetchWithTimeout: typeof fetch = (input, init) =>
+  fetch(input, { ...init, signal: init?.signal ?? (AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined) });
+
 export const supabase = createClient(
   supabaseUrl || 'https://placeholder.supabase.co',
-  supabaseAnonKey || 'placeholder'
+  supabaseAnonKey || 'placeholder',
+  { global: { fetch: fetchWithTimeout } }
 );
