@@ -379,9 +379,9 @@ const App: React.FC = () => {
             {/* Update modal only shows on START screen */}
             {showUpdateModal && waitingWorker && (
               <UpdateModal
-                onConfirm={async () => {
-                  // Trigger sync before updating
-                  await handleSync();
+                onConfirm={() => {
+                  // No sync here: the update never waits on the network. Pending scores stay on the
+                  // device and the first sync after the reload uploads them.
                   // Tell service worker to skip waiting and take control
                   waitingWorker.postMessage({ type: 'SKIP_WAITING' });
                   // The page will reload via controllerchange event
