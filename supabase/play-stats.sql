@@ -55,8 +55,9 @@ create table if not exists jstats.jfruits_plays (
 alter table jstats.jfruits_plays enable row level security;
 revoke all on table jstats.jfruits_plays from public, anon, authenticated;
 
--- Adds one signal. Internal: only jfruits_count calls it. New rows stop at 10,000 per day, so even a
--- flood of made-up combinations cannot fill the free database (existing rows still count).
+-- Adds one signal. Internal: only jfruits_count calls it. New rows stop at 10,000 per day or once the
+-- table passes 100 MB, so even a flood of made-up combinations cannot fill the free database
+-- (existing rows still count).
 create or replace function jstats.add(
   p_day date, p_event text, p_kind text, p_since text, p_app smallint, p_country text, p_tz text,
   p_device text, p_fruit smallint, p_detail text, p_game_no smallint, p_secs bigint, p_score bigint)
@@ -71,7 +72,8 @@ begin
    where day = p_day and event = p_event and kind = p_kind and since = p_since and app = p_app
      and country = p_country and tz = p_tz and device = p_device and fruit = p_fruit
      and detail = p_detail and game_no = p_game_no;
-  if found or (select count(*) from jstats.jfruits_plays where day = p_day) >= 10000 then
+  if found or (select count(*) from jstats.jfruits_plays where day = p_day) >= 10000
+     or pg_total_relation_size('jstats.jfruits_plays') > 100 * 1024 * 1024 then
     return;
   end if;
   insert into jstats.jfruits_plays
@@ -163,6 +165,7 @@ begin
   end if;
 end;
 $$;
+revoke temp on database postgres from jstats_reader;  -- no temporary tables either
 alter role jstats_reader set statement_timeout = '30s';
 alter role jstats_reader set default_transaction_read_only = on;
 grant usage on schema jstats to jstats_reader;
@@ -175,3 +178,5 @@ commit;
 -- Check (optional): should list only anon + postgres/service_role for jfruits_count, and no anon on the table.
 -- select grantee, privilege_type from information_schema.role_routine_grants where routine_name = 'jfruits_count';
 -- select grantee, privilege_type from information_schema.role_table_grants where table_name = 'jfruits_plays';
+-- Every public function the internet (anon) can run: should be jfruits_count plus any you made on purpose.
+-- select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute');
