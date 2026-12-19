@@ -1,13 +1,16 @@
 import { test, expect, Page, BrowserContext } from '@playwright/test';
-import { execSync, spawn, ChildProcess } from 'child_process';
+import { spawn, ChildProcess } from 'child_process';
 import { createServer } from 'net';
 
 // The real build (service worker on), served by `vite preview`. Proves the game works with no network at all,
-// and that a failing or hanging leaderboard / play-stats server never stops it.
+// and that a failing or hanging leaderboard / play-stats server never stops it. Each test starts and stops its
+// own server (one port per worker) on the dist folder that playwright.config.ts builds before the run.
+// Serial: these run the real game with a service worker and fail when several share a busy machine.
 
 test.describe.configure({ mode: 'serial', timeout: 120_000 });
+test.use({ serviceWorkers: 'allow' });
 
-const PORT = 5101;
+const PORT = 5110 + Number(process.env.TEST_WORKER_INDEX ?? 0);
 const PLAY = `http://localhost:${PORT}/play/`;
 let server: ChildProcess | null = null;
 
@@ -21,12 +24,6 @@ const serve = async () => {
 };
 const stop = () => { if (server?.pid) { try { process.kill(-server.pid); } catch { /* gone */ } } server = null; };
 
-test.beforeAll(() => {
-    execSync('npx vite build', {
-        stdio: 'ignore',
-        env: { ...process.env, VITE_BASE_PATH: '/', VITE_SUPABASE_URL: 'https://stats-test.supabase.co', VITE_SUPABASE_ANON_KEY: 'test-anon-key' },
-    });
-});
 test.afterEach(stop);
 
 // First visit: wait until the service worker controls the page and has finished caching.
@@ -128,7 +125,7 @@ for (const mode of ['fail', 'hang'] as const) {
 
 test('a leaderboard server that never answers: each request gives up after 8 s instead of hanging forever', async ({ page, context }) => {
     await context.route('https://stats-test.supabase.co/**', () => { }); // hang
-    await page.goto('/play/');
+    await page.goto('http://localhost:5100/play/'); // the dev server: this test imports a source file
     const r = await page.evaluate(async () => {
         // @ts-ignore served by the Vite dev server
         const { submitScore } = await import(/* @vite-ignore */ '/services/leaderboardService.ts');

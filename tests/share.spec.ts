@@ -3,12 +3,10 @@ import { test, expect, Page } from '@playwright/test';
 // Headless Chromium cannot start the PixiJS game, so game over cannot be reached by playing.
 // These tests mount the real GameOverScreen component through tests/harness/mountGameOver.tsx.
 
-test.use({ serviceWorkers: 'block' });
-
 const URL = 'https://smvueno.github.io/j-fruits/play/';
 
 async function mount(page: Page, score: number, board: { name: string; score: number }[], isNewHigh = true, isPersonalBest = false) {
-    await page.goto('/play/');
+    await page.goto('/tests/harness/blank.html');
     await page.evaluate(async ([s, b, h, pb]) => {
         // @ts-ignore served by the Vite dev server
         const m = await import(/* @vite-ignore */ '/tests/harness/mountGameOver.tsx');
