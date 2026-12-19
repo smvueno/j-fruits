@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { GameSettings, GameStats, FruitTier, LeaderboardEntry, PopupData, PointEvent, PopUpType } from '../types';
 import { GameEngine } from '../services/GameEngine';
+import { playEnd, playGiveUp, playStart } from '../services/playStats';
 import { DANGER_Y_PERCENT } from '../constants';
 import { DebugMenu } from './DebugMenu';
 
@@ -212,6 +213,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ settings, onUpdateSettin
     };
 
     const handleRestart = () => {
+        if (engineRef.current) {
+            playEnd(engineRef.current.stats, true);
+            playStart();
+        }
         engineRef.current?.reset();
         setIsPaused(false);
         if (onPauseChange) onPauseChange(false);
@@ -342,7 +347,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ settings, onUpdateSettin
                 isPaused={isPaused}
                 onResume={handlePauseToggle}
                 onRestart={handleRestart}
-                onEndGame={() => engineRef.current?.gameOver()}
+                onEndGame={() => { playGiveUp(); engineRef.current?.gameOver(); }}
                 onSecretTap={handleSecretTap}
                 settings={settings}
                 onUpdateSettings={onUpdateSettings}

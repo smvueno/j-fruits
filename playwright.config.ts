@@ -24,5 +24,7 @@ export default defineConfig({
         url: 'http://localhost:5100',
         reuseExistingServer: true,
         timeout: 60_000,
+        // Fake Supabase project: play stats build their calls, tests catch them (nothing leaves the machine).
+        env: { VITE_SUPABASE_URL: 'https://stats-test.supabase.co', VITE_SUPABASE_ANON_KEY: 'test-anon-key' },
     },
 });

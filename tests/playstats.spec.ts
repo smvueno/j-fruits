@@ -1,21 +1,35 @@
 import { test, expect, Page } from '@playwright/test';
 
-// Tests services/playStats.ts through the Vite dev server: a mocked date, localStorage and sendBeacon.
+// Tests services/playStats.ts through the Vite dev server: a mocked date, localStorage, sendBeacon and fetch.
+// The dev server gets a fake Supabase URL (playwright.config.ts), so the Supabase calls are built but caught here.
 
 test.use({ serviceWorkers: 'block' });
 
+// Records j-play beacons in __beacons and Supabase calls (their JSON bodies) in __rpc.
+function mockNet() {
+    (window as any).__beacons = [];
+    (window as any).__rpc = [];
+    Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: (u: string) => { (window as any).__beacons.push(u); return true; } });
+    const real = window.fetch.bind(window);
+    window.fetch = ((u: any, o: any) => {
+        if (!String(u).includes('/rest/v1/rpc/jfruits_count')) return real(u, o);
+        (window as any).__rpc.push({ ...JSON.parse(o.body), keepalive: o.keepalive, apikey: !!o.headers.apikey });
+        return Promise.resolve(new Response(null, { status: 204 }));
+    }) as any;
+}
+
 async function run(page: Page, script: string) {
     await page.goto('/play/');
-    return page.evaluate(async (code) => {
-        (window as any).__beacons = [];
-        Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: (u: string) => { (window as any).__beacons.push(u); return true; } });
+    return page.evaluate(async ([code, mock]) => {
+        new Function(`(${mock})()`)();
         // @ts-ignore served by the Vite dev server
         const m = await import(/* @vite-ignore */ '/services/playStats.ts');
         const fn = new Function('m', 'localStorage', `return (async () => { ${code} })();`);
         await fn(m, localStorage);
         return (window as any).__beacons as string[];
-    }, script);
+    }, [script, mockNet.toString()] as const);
 }
+const rpc = (page: Page) => page.evaluate(() => (window as any).__rpc as any[]);
 
 const B = 'https://j-play.smvueno.workers.dev/p?';
 
@@ -52,7 +66,7 @@ test.describe('play stats', () => {
 
     test('end sends kind, whole seconds and score', async ({ page }) => {
         const out = await run(page, `
-            localStorage.clear(); m.playStart(); m.playEnd(4321, 95999, 6);
+            localStorage.clear(); m.playStart(); m.playEnd({ score: 4321, timePlayed: 95999, maxTier: 6 });
         `);
         expect(out[1]).toBe(B + 'e=end&k=new&d=95&f=6&s=4321&a=0');
     });
@@ -68,7 +82,7 @@ test.describe('play stats', () => {
             const { FRUIT_DEFS } = await import(/* @vite-ignore */ '/constants.ts');
             const noop = () => { };
             const engine: any = {
-                stats: { bestCombo: 0, maxTier: 2 }, fruits: [], nextId: 1, settings: { hapticsEnabled: false },
+                stats: { bestCombo: 0, maxTier: 2, timePlayed: 0, reached: [] as number[] }, fruits: [], nextId: 1, settings: { hapticsEnabled: false },
                 scoreController: { handleMerge: () => 10, getChainCount: () => 1 },
                 onPointEvent: noop, onMaxFruit: () => { throw new Error('HUD must not be touched'); },
                 removeParticle: noop, renderSystem: { createSprite: noop },
@@ -77,14 +91,18 @@ test.describe('play stats', () => {
             const logic = new GameLogic(engine);
             (logic as any).applyShockwave = noop;
             const mk = (t: number) => new Particle(0, 0, FRUIT_DEFS[t], engine.nextId++);
+            engine.stats.timePlayed = 61500;
             logic.merge(mk(5), mk(5));
             const afterMerge = engine.stats.maxTier;
             logic.merge(mk(3), mk(3));
             const afterSmaller = engine.stats.maxTier;
             logic.merge(mk(97), mk(2)); // rainbow + tier 2 -> tier 3, still below 6
-            return { afterMerge, afterSmaller, final: engine.stats.maxTier };
+            engine.stats.timePlayed = 90000;
+            logic.merge(mk(6), mk(6));
+            return { afterMerge, afterSmaller, final: engine.stats.maxTier, reached: { ...engine.stats.reached } };
         });
-        expect(r).toEqual({ afterMerge: 6, afterSmaller: 6, final: 6 });
+        // reached: seconds played when each tier first appeared; a smaller merge never moves it
+        expect(r).toEqual({ afterMerge: 6, afterSmaller: 6, final: 7, reached: { 6: 61, 7: 90 } });
     });
 
     test('offline or missing sendBeacon never throws', async ({ page }) => {
@@ -93,7 +111,7 @@ test.describe('play stats', () => {
             Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: undefined });
             // @ts-ignore
             const m = await import(/* @vite-ignore */ '/services/playStats.ts');
-            m.playStart(); m.playEnd(1, 1000);
+            m.playStart(); m.playEnd({ score: 1, timePlayed: 1000 });
             return 'ok';
         });
         expect(r).toBe('ok');
@@ -103,7 +121,7 @@ test.describe('play stats', () => {
         const out = await run(page, `
             localStorage.removeItem('jfruits.best');
             const r = [m.checkPersonalBest(0), m.checkPersonalBest(100), m.checkPersonalBest(100), m.checkPersonalBest(50), m.checkPersonalBest(101)];
-            m.playStart(); m.playEnd(0, 0);
+            m.playStart(); m.playEnd({ score: 0, timePlayed: 0 });
             window.__r = r;
         `);
         expect(await page.evaluate(() => (window as any).__r)).toEqual([false, true, false, false, true]);
@@ -131,7 +149,7 @@ test.describe('play stats', () => {
             const real = window.matchMedia.bind(window);
             window.matchMedia = ((q: string) => q.includes('standalone') ? ({ matches: true, media: q } as any) : real(q)) as any;
         });
-        const out = await run(page, `localStorage.clear(); m.playStart(); m.playEnd(1, 1000, 0);`);
+        const out = await run(page, `localStorage.clear(); m.playStart(); m.playEnd({ score: 1, timePlayed: 1000, maxTier: 0 });`);
         expect(out).toEqual([B + 'e=start&k=new&a=1', B + 'e=end&k=new&d=1&f=0&s=1&a=1']);
         const ios = await run(page, `
             window.matchMedia = () => ({ matches: false });
@@ -142,7 +160,7 @@ test.describe('play stats', () => {
     });
 
     test('f is clamped to 9 and omitted when unknown', async ({ page }) => {
-        const out = await run(page, `m.playEnd(1, 1000, 10); m.playEnd(1, 1000);`);
+        const out = await run(page, `m.playEnd({ score: 1, timePlayed: 1000, maxTier: 10 }); m.playEnd({ score: 1, timePlayed: 1000 });`);
         expect(out[0]).toContain('&f=9&');
         expect(out[1]).not.toContain('f=');
     });
@@ -156,6 +174,75 @@ test.describe('play stats', () => {
             B + 'e=kofi&k=new&x=record&a=0', B + 'e=kofi&k=new&x=link&a=0',
             B + 'e=share&k=new&x=shared&a=0', B + 'e=share&k=new&x=copied&a=0',
         ]);
+    });
+
+    test('Supabase gets every signal with kind, game of the visit, app flag and time zone', async ({ page }) => {
+        const out = await run(page, `
+            localStorage.clear(); m.playStart();
+            m.playEnd({ score: 4321, timePlayed: 95999, maxTier: 4, reached: [, 3, 20, , 70] });
+            m.trackKofi('link'); m.trackShare('copied');
+        `);
+        expect(out.length).toBe(4); // j-play keeps getting the same four beacons
+        const tz = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
+        expect(await rpc(page)).toEqual([
+            { e: 'start', k: 'new', g: 1, a: 0, tz, keepalive: true, apikey: true },
+            { e: 'end', x: 'over', d: 95, s: 4321, f: 4, t: [3, 20, -1, 70], k: 'new', g: 1, a: 0, tz, keepalive: true, apikey: true },
+            { e: 'kofi', x: 'link', k: 'new', g: 1, a: 0, tz, keepalive: true, apikey: true },
+            { e: 'share', x: 'copied', k: 'new', g: 1, a: 0, tz, keepalive: true, apikey: true },
+        ]);
+    });
+
+    test('restart and give up: outcome on Supabase, j-play unchanged, game number caps at 3', async ({ page }) => {
+        const out = await run(page, `
+            localStorage.clear(); m.playStart();
+            m.playEnd({ score: 10, timePlayed: 5000, maxTier: 1, reached: [, 2] }, true); m.playStart();
+            m.playGiveUp(); m.playEnd({ score: 20, timePlayed: 9000, maxTier: 0 });
+            m.playStart(); m.playEnd({ score: 30, timePlayed: 1000, maxTier: 0 });
+            m.playStart();
+        `);
+        expect(out).toEqual([
+            B + 'e=start&k=new&a=0', B + 'e=start&k=again&a=0', B + 'e=end&k=again&d=9&f=0&s=20&a=0',
+            B + 'e=start&k=again&a=0', B + 'e=end&k=again&d=1&f=0&s=30&a=0', B + 'e=start&k=again&a=0',
+        ]);
+        const ends = (await rpc(page)).filter((r) => r.e === 'end').map((r) => [r.x, r.g, r.t]);
+        expect(ends).toEqual([['restart', 1, [2]], ['gave_up', 2, []], ['over', 3, []]]);
+        expect((await rpc(page)).at(-1)).toMatchObject({ e: 'start', g: 3 });
+    });
+
+    test('left and returned: once per hidden spell, only while a game runs, pagehide counts', async ({ page }) => {
+        await run(page, `
+            const vis = (v) => { Object.defineProperty(document, 'visibilityState', { configurable: true, value: v }); document.dispatchEvent(new Event('visibilitychange')); };
+            vis('hidden'); vis('visible');          // no game yet: nothing
+            localStorage.clear(); m.playStart();
+            vis('hidden'); vis('hidden'); vis('visible'); vis('visible');
+            window.dispatchEvent(new Event('pagehide'));
+            m.playEnd({ score: 1, timePlayed: 1000, maxTier: 0 });
+            vis('hidden');                          // game over: nothing
+        `);
+        expect((await rpc(page)).map((r) => r.e)).toEqual(['start', 'left', 'returned', 'left', 'end']);
+    });
+
+    test('offline sends nothing; a failing or hanging server never throws or waits', async ({ page }) => {
+        await page.goto('/play/');
+        const r = await page.evaluate(async () => {
+            // @ts-ignore
+            const m = await import(/* @vite-ignore */ '/services/playStats.ts');
+            let calls = 0;
+            window.fetch = (() => { calls++; return new Promise(() => { }); }) as any; // hangs forever
+            const t0 = performance.now();
+            m.playStart(); m.playEnd({ score: 1, timePlayed: 1000, maxTier: 2 });
+            const hang = performance.now() - t0;
+            window.fetch = (() => { calls++; return Promise.reject(new TypeError('Failed to fetch')); }) as any;
+            m.playStart();
+            window.fetch = (() => { calls++; throw new Error('boom'); }) as any;
+            m.playStart();
+            Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+            const before = calls;
+            m.playStart(); m.trackKofi('link');
+            await new Promise((res) => setTimeout(res, 50));
+            return { hang: hang < 50, sentOnline: before, sentOffline: calls - before };
+        });
+        expect(r).toEqual({ hang: true, sentOnline: 4, sentOffline: 0 });
     });
 
     // Component level: the real GameOverScreen through the share-test harness.

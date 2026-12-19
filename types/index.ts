@@ -40,6 +40,7 @@ export interface GameStats {
   dangerSaves: number;
   timePlayed: number; // ms
   maxTier: FruitTier;
+  reached?: number[]; // play stats: seconds played when each tier first appeared
 }
 
 export interface PointEvent {

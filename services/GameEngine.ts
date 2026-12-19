@@ -95,7 +95,7 @@ export class GameEngine {
     onPopupRestore: (data: PopupData) => void = () => { };
     onStreakEnd: (amount: number, totalRealScore: number) => void = () => { };
 
-    stats: GameStats = { score: 0, bestCombo: 0, feverCount: 0, tomatoUses: 0, dangerSaves: 0, timePlayed: 0, maxTier: FruitTier.CHERRY };
+    stats: GameStats = { score: 0, bestCombo: 0, feverCount: 0, tomatoUses: 0, dangerSaves: 0, timePlayed: 0, maxTier: FruitTier.CHERRY, reached: [] };
 
     didMergeThisTurn: boolean = false;
 
@@ -392,7 +392,7 @@ export class GameEngine {
         this.celebrationEffect = null;
         this.currentFruit = null;
 
-        this.stats = { score: 0, bestCombo: 0, feverCount: 0, tomatoUses: 0, dangerSaves: 0, timePlayed: 0, maxTier: FruitTier.CHERRY };
+        this.stats = { score: 0, bestCombo: 0, feverCount: 0, tomatoUses: 0, dangerSaves: 0, timePlayed: 0, maxTier: FruitTier.CHERRY, reached: [] };
         this.didMergeThisTurn = false;
 
         this.dangerTimer = 0;

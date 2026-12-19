@@ -48,8 +48,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const { request } = event;
 
-    // Anonymous play counting beacons: never cache, never queue, let the browser send them
-    if (request.url.startsWith('https://j-play.smvueno.workers.dev')) {
+    // Anonymous play counting: never cache, never queue, let the browser send them
+    if (request.url.startsWith('https://j-play.smvueno.workers.dev') || request.url.includes('/rest/v1/rpc/jfruits_count')) {
         return;
     }
 

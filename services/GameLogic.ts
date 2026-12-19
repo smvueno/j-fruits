@@ -10,6 +10,15 @@ export class GameLogic {
         this.engine = engine;
     }
 
+    // Raises maxTier and notes when a tier first appeared (play stats). True when it was new.
+    private reach(tier: number): boolean {
+        const st = this.engine.stats;
+        if (tier <= st.maxTier) return false;
+        st.maxTier = tier as FruitTier;
+        (st.reached ??= [])[tier] = Math.floor((st.timePlayed || 0) / 1000);
+        return true;
+    }
+
     merge(p1: Particle, p2: Particle) {
         let nextTier: number;
 
@@ -56,7 +65,7 @@ export class GameLogic {
 
         // Play stats: count the merged fruit right away (nextTier is always a normal fruit, 0..9).
         // The on-screen LVL is driven by onMaxFruit, which is deliberately not called here.
-        if (nextTier > this.engine.stats.maxTier) this.engine.stats.maxTier = nextTier as FruitTier;
+        this.reach(nextTier);
 
         this.engine.effectSystem.createMergeEffect(midX, midY, nextDef.color);
         this.engine.audio.playMergeSound(nextTier);
@@ -236,10 +245,7 @@ export class GameLogic {
 
         this.engine.onCelebration();
 
-        if (this.engine.stats.maxTier < 10) {
-            this.engine.stats.maxTier = 10 as FruitTier;
-            this.engine.onMaxFruit(this.engine.stats.maxTier);
-        }
+        if (this.reach(10)) this.engine.onMaxFruit(this.engine.stats.maxTier);
 
         this.engine.scoreController.handleCelebration({ points: 5000 });
 
