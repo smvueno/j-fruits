@@ -4,6 +4,7 @@
 --
 -- BEFORE THE FIRST RUN: replace REPLACE_WITH_A_LONG_RANDOM_PASSWORD (near the end) with a new long
 -- random password for the analytics login (both places). The script stops if you forget.
+-- Use letters and numbers only (no % or ' or other symbols): it also goes into a connection URL.
 -- Never commit the real one, and don't save this as a snippet once it holds the password.
 --
 -- What it makes:
@@ -25,7 +26,7 @@ do $$
 begin
   if not exists (select 1 from pg_roles where rolname = 'jstats_reader')
      and 'REPLACE_WITH_A_LONG_RANDOM_PASSWORD' = 'REPLACE_WITH_A_LONG_RANDOM_' || 'PASSWORD' then
-    raise exception 'Replace REPLACE_WITH_A_LONG_RANDOM_PASSWORD with a real password first.';
+    raise exception 'Replace the password placeholder with a real password first.';
   end if;
 end;
 $$;
