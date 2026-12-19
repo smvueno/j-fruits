@@ -228,13 +228,14 @@ test.describe('play stats', () => {
             // @ts-ignore
             const m = await import(/* @vite-ignore */ '/services/playStats.ts');
             let calls = 0;
-            window.fetch = (() => { calls++; return new Promise(() => { }); }) as any; // hangs forever
+            const rpcOnly = (u: any) => String(u).includes('jfruits_count'); // the app's own leaderboard calls don't count
+            window.fetch = ((u: any) => { calls += +rpcOnly(u); return new Promise(() => { }); }) as any; // hangs forever
             const t0 = performance.now();
             m.playStart(); m.playEnd({ score: 1, timePlayed: 1000, maxTier: 2 });
             const hang = performance.now() - t0;
-            window.fetch = (() => { calls++; return Promise.reject(new TypeError('Failed to fetch')); }) as any;
+            window.fetch = ((u: any) => { calls += +rpcOnly(u); return Promise.reject(new TypeError('Failed to fetch')); }) as any;
             m.playStart();
-            window.fetch = (() => { calls++; throw new Error('boom'); }) as any;
+            window.fetch = ((u: any) => { calls += +rpcOnly(u); throw new Error('boom'); }) as any;
             m.playStart();
             Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
             const before = calls;
