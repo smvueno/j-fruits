@@ -1,5 +1,6 @@
 import { test, expect, Page, BrowserContext } from '@playwright/test';
 import { execSync, spawn, ChildProcess } from 'child_process';
+import { createServer } from 'net';
 
 // The real build (service worker on), served by `vite preview`. Proves the game works with no network at all,
 // and that a failing or hanging leaderboard / play-stats server never stops it.
@@ -73,6 +74,26 @@ test('offline: after one online visit the game opens and plays with the network 
     await page.reload();
     await playABit(page);
     expect(errors).toEqual([]);
+});
+
+test('a page server that never answers: after one online visit the game still opens from the cache within 4 s', async ({ page }) => {
+    await serve();
+    await firstVisit(page);
+    stop();
+    const sockets: any[] = [];
+    const hang = createServer((s) => sockets.push(s)).listen(PORT); // accepts, never answers
+    try {
+        const t0 = Date.now();
+        await page.reload({ waitUntil: 'commit', timeout: 10_000 });
+        await expect(page.getByRole('button', { name: /play|start/i }).first()).toBeVisible({ timeout: 10_000 });
+        const secs = (Date.now() - t0) / 1000;
+        console.log(`opened from cache in ${secs.toFixed(1)} s`);
+        expect(secs).toBeLessThan(4.5); // 3 s wait for the network, then the cache; before: hung forever
+        await playABit(page);
+    } finally {
+        sockets.forEach((s) => s.destroy());
+        hang.close();
+    }
 });
 
 for (const mode of ['fail', 'hang'] as const) {

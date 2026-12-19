@@ -48,23 +48,21 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Pages: network first, fall back to cache, then the game page when offline
+    // Pages: network first, but a slow or hanging server never holds the game: after 3 s the cached
+    // page is used (or the game page). A late answer still refreshes the cache for next time.
     if (request.mode === 'navigate') {
-        event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    if (response && response.ok && response.type === 'basic') {
-                        const copy = response.clone();
-                        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-                    }
-                    return response;
-                })
-                .catch(() =>
-                    caches.match(request, { ignoreVary: true }).then((cached) =>
-                        cached || caches.match('./play/index.html', { ignoreVary: true })
-                    )
-                )
-        );
+        const network = fetch(request);
+        event.waitUntil(network.then((response) => {
+            if (!response.ok || response.type !== 'basic') return;
+            const copy = response.clone();
+            return caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }).catch(() => {}));
+        const cached = () => caches.match(request, { ignoreVary: true })
+            .then((hit) => hit || caches.match('./play/index.html', { ignoreVary: true }));
+        event.respondWith(new Promise((resolve) => {
+            const timer = setTimeout(() => cached().then((hit) => hit && resolve(hit)), 3000); // nothing cached: keep waiting
+            network.then((response) => { clearTimeout(timer); resolve(response); }, () => cached().then(resolve));
+        }));
         return;
     }
 
