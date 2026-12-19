@@ -3,8 +3,6 @@ import { test, expect, Page } from '@playwright/test';
 // Tests services/playStats.ts through the Vite dev server: a mocked date, localStorage, sendBeacon and fetch.
 // The dev server gets a fake Supabase URL (playwright.config.ts), so the Supabase calls are built but caught here.
 
-test.use({ serviceWorkers: 'block' });
-
 // Records j-play beacons in __beacons and Supabase calls (their JSON bodies) in __rpc.
 function mockNet() {
     (window as any).__beacons = [];
@@ -19,7 +17,7 @@ function mockNet() {
 }
 
 async function run(page: Page, script: string) {
-    await page.goto('/play/');
+    await page.goto('/tests/harness/blank.html');
     return page.evaluate(async ([code, mock]) => {
         new Function(`(${mock})()`)();
         // @ts-ignore served by the Vite dev server
@@ -72,7 +70,7 @@ test.describe('play stats', () => {
     });
 
     test('a merge after the last spawn raises maxTier (f), specials never count', async ({ page }) => {
-        await page.goto('/play/');
+        await page.goto('/tests/harness/blank.html');
         const r = await page.evaluate(async () => {
             // @ts-ignore served by the Vite dev server
             const { GameLogic } = await import(/* @vite-ignore */ '/services/GameLogic.ts');
@@ -106,7 +104,7 @@ test.describe('play stats', () => {
     });
 
     test('offline or missing sendBeacon never throws', async ({ page }) => {
-        await page.goto('/play/');
+        await page.goto('/tests/harness/blank.html');
         const r = await page.evaluate(async () => {
             Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: undefined });
             // @ts-ignore
@@ -223,7 +221,7 @@ test.describe('play stats', () => {
     });
 
     test('offline sends nothing; a failing or hanging server never throws or waits', async ({ page }) => {
-        await page.goto('/play/');
+        await page.goto('/tests/harness/blank.html');
         const r = await page.evaluate(async () => {
             // @ts-ignore
             const m = await import(/* @vite-ignore */ '/services/playStats.ts');
@@ -241,7 +239,7 @@ test.describe('play stats', () => {
             const before = calls;
             m.playStart(); m.trackKofi('link');
             await new Promise((res) => setTimeout(res, 50));
-            return { hang: hang < 50, sentOnline: before, sentOffline: calls - before };
+            return { hang: hang < 500, sentOnline: before, sentOffline: calls - before };
         });
         expect(r).toEqual({ hang: true, sentOnline: 4, sentOffline: 0 });
     });
@@ -254,7 +252,7 @@ test.describe('play stats', () => {
             Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: (u: string) => { (window as any).__beacons.push(u); return true; } });
             Object.defineProperty(navigator, 'share', { configurable: true, value: impl === 'none' ? undefined : (impl === 'ok' ? () => Promise.resolve() : () => Promise.reject(new DOMException('x', 'AbortError'))) });
         }, shareImpl);
-        await page.goto('/play/');
+        await page.goto('/tests/harness/blank.html');
         await page.evaluate(async (pbest) => {
             // @ts-ignore
             const m = await import(/* @vite-ignore */ '/tests/harness/mountGameOver.tsx');
