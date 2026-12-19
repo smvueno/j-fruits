@@ -1,24 +1,17 @@
 // Service Worker for offline support
 const CACHE_NAME = 'j-fruits-v1-' + '{{BUILD_TIME}}'; // Will be replaced at build time
-const urlsToCache = [
-    './',
-    './index.html',
-    './play/',
-    './play/index.html',
-    './fonts/fredoka-latin.woff2'
-];
+// Every file the game needs: the build fills in the list (vite-plugins/inject-build-time.ts), so the
+// first visit caches it all in the background and the game then opens and plays with no network.
+const urlsToCache = ['./', './play/', ...[/* PRECACHE */]];
 
-// Install event - cache resources
+// Install event - cache resources. All or nothing: if one file fails, install fails and the
+// browser tries again on the next visit (instead of a half-filled cache that never gets fixed).
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => {
-                console.log('✅ Service worker installed - cached files for offline use');
-                return cache.addAll(urlsToCache);
-            })
-            .catch((err) => {
-                console.error('❌ Service worker cache failed:', err);
-            })
+            // cache: 'reload' skips the HTTP cache, so an old page never pairs with new files
+            .then((cache) => cache.addAll(urlsToCache.map((u) => new Request(u, { cache: 'reload' }))))
+            .then(() => console.log('✅ Service worker installed - cached files for offline use'))
     );
     // Don't auto-activate - wait for user confirmation via SKIP_WAITING message
     // This allows the update modal to show and wait for user interaction
@@ -100,17 +93,18 @@ self.addEventListener('fetch', (event) => {
                     return response;
                 })
                 .catch(() =>
-                    caches.match(request).then((cached) =>
-                        cached || caches.match('./play/index.html')
+                    caches.match(request, { ignoreVary: true }).then((cached) =>
+                        cached || caches.match('./play/index.html', { ignoreVary: true })
                     )
                 )
         );
         return;
     }
 
-    // Cache-first strategy for static assets
+    // Cache-first strategy for static assets. ignoreVary: a precached file must also match the page's
+    // own request (a module script sends Origin, and a server may answer with Vary: Origin).
     event.respondWith(
-        caches.match(request)
+        caches.match(request, { ignoreVary: true })
             .then((response) => {
                 // Cache hit - return response
                 if (response) {
