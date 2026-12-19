@@ -41,43 +41,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const { request } = event;
 
-    // Anonymous play counting: never cache, never queue, let the browser send them
-    if (request.url.startsWith('https://j-play.smvueno.workers.dev') || request.url.includes('/rest/v1/rpc/jfruits_count')) {
-        return;
-    }
-
-    // Skip Supabase API calls - use stale-while-revalidate for leaderboard data
-    if (request.url.includes('supabase.co')) {
-        // For leaderboard endpoints, use stale-while-revalidate
-        if (request.url.includes('/leaderboard')) {
-            // Network First Strategy for Leaderboard
-            // We need fresh data for Realtime updates.
-            // 1. Try Network
-            // 2. If successful, update cache and return
-            // 3. If failed (offline), return cached response
-            event.respondWith(
-                fetch(request)
-                    .then((networkResponse) => {
-                        // Clone response to cache it
-                        const responseToCache = networkResponse.clone();
-
-                        if (networkResponse.ok) {
-                            caches.open(CACHE_NAME).then((cache) => {
-                                cache.put(request, responseToCache);
-                            });
-                        }
-                        return networkResponse;
-                    })
-                    .catch(() => {
-                        // Network failed (offline), try cache
-                        return caches.match(request);
-                    })
-            );
-        } else {
-
-            // For other Supabase calls (auth, etc.), always use network
-            return event.respondWith(fetch(request));
-        }
+    // Supabase (leaderboard, play counts) and the old play counter: never cached, never queued, the
+    // browser sends them itself. Offline play needs none of them (scores wait on the device), and
+    // caching these could serve stale or mixed-up answers.
+    if (request.url.includes('supabase.co') || request.url.startsWith('https://j-play.smvueno.workers.dev')) {
         return;
     }
 

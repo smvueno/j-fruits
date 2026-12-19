@@ -138,3 +138,27 @@ test('leaderboard server hangs: a score is saved on the device and shown at once
     expect(saved.leaderboard.map((e: any) => e.name)).toEqual(['Slow']);
     expect(saved.pendingScores.map((e: any) => e.name)).toEqual(['Slow']); // queued until the server answers
 });
+
+test('the service worker caches no Supabase answers (leaderboard reads, duplicate checks, uploads)', async ({ context, page }) => {
+    const seen: string[] = [];
+    await context.route('https://stats-test.supabase.co/**', (route) => {
+        seen.push(route.request().method());
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' });
+    });
+    await serve();
+    await firstVisit(page);
+    await page.evaluate(async () => {
+        const base = 'https://stats-test.supabase.co/rest/v1/leaderboard';
+        await fetch(`${base}?select=*&order=score.desc&limit=100`);
+        await fetch(`${base}?select=id&created_at=eq.2026-01-01`);
+        await fetch(base, { method: 'POST', body: '{}' });
+    });
+    expect(seen).toEqual(expect.arrayContaining(['GET', 'POST']));
+    await page.waitForTimeout(500); // a cache write would land by now
+    const cached = await page.evaluate(async () => {
+        const out: string[] = [];
+        for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(r.url);
+        return out.filter((u) => u.includes('supabase.co'));
+    });
+    expect(cached).toEqual([]);
+});
