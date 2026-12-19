@@ -118,3 +118,23 @@ test('a leaderboard server that never answers: each request gives up after 8 s i
     expect(r.ok).toBe(false);
     expect(r.secs).toBeLessThanOrEqual(17); // two requests (exists check + insert); before: never returned
 });
+
+test('leaderboard server hangs: a score is saved on the device and shown at once, the upload queues in the background', async ({ context, page }) => {
+    await context.route('https://stats-test.supabase.co/**', () => { }); // hang
+    await serve();
+    await firstVisit(page);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await playABit(page);
+    await page.getByRole('button', { name: /pause game/i }).click();
+    await page.getByRole('button', { name: /end game/i }).click();
+    await expect(page.getByText('GAME OVER')).toBeVisible();
+    await page.getByPlaceholder('Player 1').fill('Slow');
+    await page.getByRole('button', { name: 'SAVE' }).click();
+    const t0 = Date.now();
+    await expect(page.getByText('Slow')).toBeVisible();
+    expect(Date.now() - t0).toBeLessThan(1000); // before: waited up to 16 s for the server
+    const saved = await page.evaluate(() => Object.values(localStorage).filter((v) => v.startsWith('{')).map((v) => JSON.parse(v)).find((d) => d.leaderboard));
+    expect(saved.leaderboard.map((e: any) => e.name)).toEqual(['Slow']);
+    expect(saved.pendingScores.map((e: any) => e.name)).toEqual(['Slow']); // queued until the server answers
+});

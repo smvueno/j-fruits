@@ -6,7 +6,7 @@ import { GameOverScreen } from './components/GameOverScreen';
 import { GameCanvas } from './components/GameCanvas';
 import { loadData, saveData } from './utils/storage';
 import { ONLINE_LEADERBOARD } from './constants';
-import { getGlobalLeaderboard, submitScore, performFullSync, subscribeToLeaderboard, unsubscribeFromLeaderboard } from './services/leaderboardService';
+import { getGlobalLeaderboard, performFullSync, subscribeToLeaderboard, unsubscribeFromLeaderboard } from './services/leaderboardService';
 import { offlineManager } from './services/offlineManager';
 import { UpdateModal } from './components/UpdateModal';
 import { playStart, playEnd, checkPersonalBest } from './services/playStats';
@@ -295,87 +295,37 @@ const App: React.FC = () => {
     setGameState(GameState.GAME_OVER);
   };
 
-  const saveScoreToLeaderboard = async (name: string) => {
+  // Local first: the score is stored and shown at once; the upload runs in the background and fails silently.
+  const saveScoreToLeaderboard = (name: string) => {
     if (!finalStats) return;
 
-    // Set saving flag to prevent update interruptions
-    offlineManager.setSavingInProgress(true);
+    const newEntry: LeaderboardEntry = {
+      name,
+      score: Math.floor(finalStats.score),
+      timePlayed: Math.floor(finalStats.timePlayed),
+      maxTier: finalStats.maxTier,
+      date: new Date().toISOString()
+    };
+    const updatedLeaderboard = [...(data.leaderboard || []), newEntry].sort((a, b) => b.score - a.score);
 
-    try {
-      const newEntry: LeaderboardEntry = {
-        name,
-        score: Math.floor(finalStats.score),
-        timePlayed: Math.floor(finalStats.timePlayed),
-        maxTier: finalStats.maxTier,
-        date: new Date().toISOString()
-      };
+    // Only a Top-100 score is queued for upload. With an empty global list (offline / first load) we assume it qualifies.
+    const lowestGlobalScore = globalLeaderboard.length < 100 ? 0 : globalLeaderboard[globalLeaderboard.length - 1].score;
+    const qualifiesForGlobal = ONLINE_LEADERBOARD && (globalLeaderboard.length === 0 || newEntry.score > lowestGlobalScore);
+    const newPending = qualifiesForGlobal ? [...(data.pendingScores || []), newEntry] : data.pendingScores || [];
 
-      // 1. Update Local History
-      const currentLeaderboard = data.leaderboard || [];
-      const updatedLeaderboard = [...currentLeaderboard, newEntry]
-        .sort((a, b) => b.score - a.score);
-      // We can keep more history locally if we want, but sticking to logic
+    saveData({ leaderboard: updatedLeaderboard, pendingScores: newPending });
+    setData(prev => ({ ...prev, leaderboard: updatedLeaderboard, pendingScores: newPending }));
+    if (!qualifiesForGlobal) return;
 
-      const newPending = [...(data.pendingScores || [])];
-
-      // 3. Conditional Global Upload
-      // Only attempt to upload if it qualifies for the global leaderboard (Top 100)
-      // If global list is empty (e.g. offline/first load), we assume it qualifies.
-      const lowestGlobalScore = globalLeaderboard.length < 100
-        ? 0
-        : globalLeaderboard[globalLeaderboard.length - 1].score;
-
-      const qualifiesForGlobal = ONLINE_LEADERBOARD && (globalLeaderboard.length === 0 || newEntry.score > lowestGlobalScore);
-
-      if (qualifiesForGlobal) {
-        // Optimistic Update: Update global state immediately so user sees it in the list
-        setGlobalLeaderboard(prev => [...prev, newEntry].sort((a, b) => b.score - a.score));
-
-        // Try Global Submit
-        const uploaded = await submitScore(newEntry);
-        if (!uploaded) {
-          newPending.push(newEntry);
-        }
-      } else {
-        console.log('Score does not qualify for global leaderboard - skipping upload');
-      }
-
-      // Always update local storage first so we don't lose the record
-      saveData({ leaderboard: updatedLeaderboard, pendingScores: newPending });
-      setData(prev => ({ ...prev, leaderboard: updatedLeaderboard, pendingScores: newPending }));
-
-      // If uploaded successfully OR if we just added to pending, trigger a full sync/refresh
-      // This ensures we get the latest global state (including our own new score if uploaded)
-      // and ensures pending queue is processed if connection flickered back on
-      if (qualifiesForGlobal) {
-        // Manual Sync with checks to prevent race condition where immediate fetch misses the new score
-        const globalData = await performFullSync();
-        if (globalData) {
-          // Check if newEntry is in globalData
-          const exists = globalData.some(e =>
-            e.name === newEntry.name &&
-            e.score === newEntry.score &&
-            e.date === newEntry.date
-          );
-
-          let finalData = globalData;
-          if (!exists) {
-            console.log('New score missing from sync - manually adding to UI');
-            // If missing, append ours (and re-sort) to ensure it doesn't disappear
-            finalData = [...globalData, newEntry].sort((a, b) => b.score - a.score);
-          }
-
-          setGlobalLeaderboard(finalData);
-
-          // Also refresh local pending scores view (performFullSync updates storage)
-          const reloaded = loadData();
-          setData(prev => ({ ...prev, pendingScores: reloaded.pendingScores }));
-        }
-      }
-    } finally {
-      // Always clear the saving flag, even if an error occurred
-      offlineManager.setSavingInProgress(false);
-    }
+    // Shown at once; uploaded in the background (a failed upload simply stays queued for the next sync)
+    setGlobalLeaderboard(prev => [...prev, newEntry].sort((a, b) => b.score - a.score));
+    performFullSync().then(globalData => {
+      if (!globalData) return;
+      const exists = globalData.some(e => e.name === newEntry.name && e.score === newEntry.score && e.date === newEntry.date);
+      // If the sync did not return our score yet, keep it in the list so it does not vanish
+      setGlobalLeaderboard(exists ? globalData : [...globalData, newEntry].sort((a, b) => b.score - a.score));
+      setData(prev => ({ ...prev, pendingScores: loadData().pendingScores }));
+    }).catch(() => { /* offline or server down: the score stays queued */ });
   };
 
   const updateSettings = (s: any) => {
